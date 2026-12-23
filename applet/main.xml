@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    SPDX-FileCopyrightText: 2026 Morzilla
+    SPDX-License-Identifier: GPL-2.0-or-later
+-->
+<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="http://www.kde.org/standards/kcfg/1.0 http://www.kde.org/standards/kcfg/1.0/kcfg.xsd">
+    <kcfgfile name=""/>
+    <group name="General">
+        <entry name="icon" type="String">
+            <label>The icon in the panel.</label>
+            <default>start-here-kde-symbolic</default>
+        </entry>
+        <entry name="pinnedColumns" type="Int">
+            <label>How many pinned programs side by side.</label>
+            <default>5</default>
+            <min>3</min>
+            <max>6</max>
+        </entry>
+        <entry name="showPlaces" type="Bool">
+            <label>Show the folders and the tags on the left.</label>
+            <default>true</default>
+        </entry>
+        <entry name="showDisks" type="Bool">
+            <label>Show the disks on the left.</label>
+            <default>true</default>
+        </entry>
+        <entry name="showFiles" type="Bool">
+            <label>Show the last files on the first page. Privacy: off, they are not asked for at all, nor in the menu of a program.</label>
+            <default>true</default>
+        </entry>
+        <entry name="favorites" type="StringList">
+            <label>What is pinned the first time, when Plasma knows no favourites yet.</label>
+            <default>preferred://browser,org.kde.kontact.desktop,systemsettings.desktop,org.kde.dolphin.desktop,org.kde.discover.desktop</default>
+        </entry>
+        <entry name="favoritesPortedToKAstats" type="Bool">
+            <label>The first pinned programs have been set.</label>
+            <default>false</default>
+        </entry>
+    </group>
+</kcfg>

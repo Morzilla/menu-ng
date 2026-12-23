@@ -1,0 +1,156 @@
+/*
+    SPDX-FileCopyrightText: 2026 Morzilla
+
+    SPDX-License-Identifier: GPL-2.0-or-later
+*/
+
+#include "lines.h"
+
+#include <QAbstractItemModelTester>
+#include <QFile>
+#include <QSignalSpy>
+#include <QTest>
+
+using namespace Qt::StringLiterals;
+
+class LinesTest : public QObject
+{
+    Q_OBJECT
+
+private:
+    Ng::ProgramTable m_table;
+
+    static Ng::Facts facts(const char *id, const char *name, const char *category)
+    {
+        Ng::Facts f;
+        f.id = QString::fromLatin1(id);
+        f.name = QString::fromLatin1(name);
+        f.categories = {QString::fromLatin1(category)};
+        return f;
+    }
+    QList<Ng::Program> programs() const
+    {
+        return m_table.arrange({facts("w1.desktop", "W1", "WebBrowser"), facts("w2.desktop", "W2", "WebBrowser"), facts("w3.desktop", "W3", "WebBrowser"),
+                                facts("dolphin-ng.desktop", "Dolphin NG", "System"), facts("org.kde.dolphin.desktop", "Dolphin", "System"), facts("d.desktop", "D", "Debugger")});
+    }
+    QList<Ng::Line> lines(const QStringList &open = {}, bool technical = false, int columns = 2) const
+    {
+        return Ng::programLines(programs(), m_table.groups(), columns, open, technical);
+    }
+    static QStringList kinds(const QList<Ng::Line> &lines)
+    {
+        QStringList out;
+        for (const Ng::Line &line : lines) {
+            out << line.kind;
+        }
+        return out;
+    }
+
+private Q_SLOTS:
+    void initTestCase()
+    {
+        QFile file(QStringLiteral(TABLE));
+        QVERIFY(file.open(QIODevice::ReadOnly));
+        QVERIFY(m_table.load(file.readAll(), true));
+    }
+
+    void closed()
+    {
+        const auto all = lines();
+        QCOMPARE(kinds(all), QStringList({u"header"_s, u"row"_s, u"row"_s, u"header"_s, u"row"_s, u"technical"_s}));
+        QCOMPARE(all.at(0).title, u"Internet e messaggi"_s);
+        QCOMPARE(all.at(0).count, 3);
+        QCOMPARE(all.at(3).count, 1); // the KDE original is not counted
+        QCOMPARE(all.at(5).count, 1);
+        QVERIFY(!all.at(5).expanded);
+        QVERIFY(!Ng::keys(all).contains(u"org.kde.dolphin.desktop"_s));
+
+        // the numbers of the groups add up to what is there, folded ones aside
+        int sum = 0;
+        for (const Ng::Line &line : all) {
+            sum += line.count;
+        }
+        QCOMPARE(sum, programs().size() - 1);
+    }
+
+    void open()
+    {
+        const auto all = lines({u"dolphin-ng.desktop"_s}, true);
+        QCOMPARE(kinds(all), QStringList({u"header"_s, u"row"_s, u"row"_s, u"header"_s, u"row"_s, u"child"_s, u"technical"_s, u"row"_s}));
+        QCOMPARE(all.at(4).cells.at(0).toMap().value(u"open"_s).toBool(), true);
+        QCOMPARE(all.at(5).cells.at(0).toMap().value(u"id"_s).toString(), u"org.kde.dolphin.desktop"_s);
+    }
+
+    void arrows()
+    {
+        const auto all = lines({u"dolphin-ng.desktop"_s}, true);
+        const auto go = [&all](const char *from, int dx, int dy) {
+            return Ng::step(all, QString::fromLatin1(from), dx, dy);
+        };
+        QCOMPARE(go("w1.desktop", 1, 0), u"w2.desktop"_s);
+        QCOMPARE(go("w2.desktop", 1, 0), u"w2.desktop"_s);
+        QCOMPARE(go("w1.desktop", 0, 1), u"w3.desktop"_s);
+        QCOMPARE(go("w2.desktop", 0, 1), u"w3.desktop"_s); // the nearest, the row is short
+        QCOMPARE(go("w3.desktop", 0, 1), u"dolphin-ng.desktop"_s); // over the header
+        QCOMPARE(go("dolphin-ng.desktop", 0, 1), u"org.kde.dolphin.desktop"_s);
+        QCOMPARE(go("org.kde.dolphin.desktop", 0, 1), u"technical"_s);
+        QCOMPARE(go("technical", 0, 1), u"d.desktop"_s);
+        QCOMPARE(go("d.desktop", 0, 1), u"d.desktop"_s);
+        QCOMPARE(go("w1.desktop", 0, -1), QString()); // back to the field
+        QCOMPARE(go("gone.desktop", 0, 1), u"w1.desktop"_s);
+        QCOMPARE(Ng::step({}, u"x"_s, 0, 1), QString());
+    }
+
+    void columns()
+    {
+        QCOMPARE(kinds(lines({}, false, 1)).count(u"row"_s), 4);
+        QCOMPARE(kinds(lines({}, false, 0)).count(u"row"_s), 4);
+        QCOMPARE(kinds(lines({}, false, 3)).count(u"row"_s), 2);
+    }
+
+    void onlyTheDifferenceIsTold()
+    {
+        LinesModel model;
+        QAbstractItemModelTester tester(&model, QAbstractItemModelTester::FailureReportingMode::QtTest);
+        QSignalSpy reset(&model, &QAbstractItemModel::modelReset);
+        QSignalSpy inserted(&model, &QAbstractItemModel::rowsInserted);
+        QSignalSpy changed(&model, &QAbstractItemModel::dataChanged);
+        QSignalSpy removed(&model, &QAbstractItemModel::rowsRemoved);
+
+        model.setLines(lines());
+        QCOMPARE(model.count(), 6);
+        QCOMPARE(inserted.count(), 1);
+        model.setLines(lines({u"dolphin-ng.desktop"_s}));
+        QCOMPARE(model.count(), 7);
+        QCOMPARE(inserted.count(), 2);
+        QCOMPARE(inserted.last().at(1).toInt(), 5);
+        QCOMPARE(changed.count(), 1); // the row says "open"
+        model.setLines(lines());
+        QCOMPARE(removed.count(), 1);
+        QCOMPARE(model.count(), 6);
+        model.setLines(lines());
+        QCOMPARE(changed.count(), 2);
+        model.setLines({});
+        QCOMPARE(model.count(), 0);
+        QCOMPARE(reset.count(), 0);
+    }
+
+    void where()
+    {
+        LinesModel model;
+        model.setLines(lines());
+        QCOMPARE(model.rowOfGroup(u"sistema"_s), 3);
+        QCOMPARE(model.rowOfGroup(u"giochi"_s), -1);
+        QCOMPARE(model.groupAt(2), u"internet"_s);
+        QCOMPARE(model.groupAt(99), QString());
+        QCOMPARE(model.firstKeyOf(u"sistema"_s), u"dolphin-ng.desktop"_s);
+        QCOMPARE(model.cell(u"w2.desktop"_s).value(u"name"_s).toString(), u"W2"_s);
+        QVERIFY(model.cell(u"none"_s).isEmpty());
+        QCOMPARE(model.firstKey(), u"w1.desktop"_s);
+        QCOMPARE(model.lastKey(), u"technical"_s);
+    }
+};
+
+QTEST_GUILESS_MAIN(LinesTest)
+
+#include "linestest.moc"

@@ -1,0 +1,21 @@
+{
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Morzilla"
+            }
+        ],
+        "Category": "Application Launchers",
+        "Description": "Programs, folders, recent files and one search for all of them",
+        "Description[it]": "Programmi, cartelle, file recenti e una sola ricerca per tutto",
+        "EnabledByDefault": true,
+        "Icon": "start-here-kde",
+        "License": "GPL-2.0+",
+        "Name": "Menu NG",
+        "Website": "https://github.com/Morzilla/menu-ng"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0",
+    "X-Plasma-Provides": [
+        "org.kde.plasma.launchermenu"
+    ]
+}

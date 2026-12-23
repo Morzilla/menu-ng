@@ -1,0 +1,99 @@
+/*
+    SPDX-FileCopyrightText: 2026 Morzilla
+
+    SPDX-License-Identifier: GPL-2.0-or-later
+*/
+
+import QtQuick
+import QtQuick.Layouts
+
+Item {
+    id: all
+
+    required property var page
+    required property MenuEngine engine
+    readonly property string group: jumped.length > 0 ? jumped : list.topGroup
+    // The group asked for, or the one the arrows are in: near the end it cannot come to the top, and is still the one meant
+    property string jumped
+    property alias list: list
+
+    function goToGroup(group: string) {
+        const lines = engine.programs.lines;
+        if (group === "tecnici") {
+            engine.programs.technicalOpen = true;
+        }
+        jumped = group;
+        list.currentKey = lines.firstKeyOf(group);
+        list.glideTo(lines.rowOfGroup(group));
+    }
+
+    RowLayout {
+        id: title
+        y: Look.px(10)
+        width: parent.width
+        height: Look.px(22)
+        Label {
+            Layout.fillWidth: true
+            Layout.leftMargin: Look.px(8)
+            text: Words.t("All programs", "Tutti i programmi")
+            font.pixelSize: Look.px(15)
+            font.weight: Font.DemiBold
+            Accessible.role: Accessible.Heading
+            Accessible.name: text
+        }
+        Label {
+            Layout.rightMargin: Look.px(8)
+            small: true
+            text: Look.programs(all.engine.programs.total)
+        }
+    }
+
+    LinesView {
+        id: list
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.top: title.bottom
+        anchors.topMargin: Look.px(6)
+        anchors.bottom: parent.bottom
+        page: all.page
+        lines: all.engine.programs.lines
+        sticky: true
+        currentKey: all.engine.programs.lines.firstKey()
+        onActivated: (key, cell) => {
+            if (key === "technical") {
+                all.engine.programs.technicalOpen = !all.engine.programs.technicalOpen;
+                if (all.engine.programs.technicalOpen) {
+                    // (they open under the last line: brought up, or nothing would seem to happen)
+                    all.jumped = "tecnici";
+                    list.glideTo(lines.rowOfGroup("tecnici"));
+                }
+            } else {
+                all.page.launch(cell.id);
+            }
+        }
+        onMenuWanted: (cell, item) => all.page.openMenu(cell.id, item)
+        onToolWanted: cell => all.engine.programs.toggleChildren(cell.id)
+        onCurrentKeyChanged: if (!all.page.fieldLive) {
+            all.jumped = lines.groupAt(lines.rowOf(currentKey));
+        }
+
+        Connections {
+            target: list.view
+            function onMovementStarted() {
+                all.jumped = "";
+            }
+        }
+        WheelHandler {
+            // (only told: the list scrolls by itself)
+            blocking: false
+            onWheel: all.jumped = ""
+        }
+
+        Binding {
+            target: all.engine.programs
+            property: "columns"
+            value: list.width < Look.px(420) ? 1 : 2
+            when: list.width > 0
+        }
+    }
+}

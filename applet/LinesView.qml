@@ -1,0 +1,414 @@
+/*
+    SPDX-FileCopyrightText: 2026 Morzilla
+
+    SPDX-License-Identifier: GPL-2.0-or-later
+*/
+
+// A page made of lines of the engine: all the programs, or what was found. The selection is a key and not a place, so it
+// stays on its thing when others arrive or go.
+
+pragma ComponentBehavior: Bound
+
+import QtQuick
+import QtQuick.Templates as T
+import org.kde.kirigami as Kirigami
+
+import "Navigator.js" as Navigator
+
+Item {
+    id: root
+
+    required property var page
+    required property LinesModel lines
+    // The search marks the words typed
+    property SearchModel search: null
+    property string currentKey
+    // The title of the group at the top stays while its programs go by
+    property bool sticky: false
+    readonly property bool navArea: true
+    readonly property string topGroup: view.topGroup
+    property alias view: view
+
+    signal activated(string key, var cell)
+    signal menuWanted(var cell, Item item)
+    signal toolWanted(var cell)
+    signal moreWanted(string group)
+
+    function buttonOf(key: string): Item {
+        const item = view.itemAtIndex(lines.rowOf(key));
+        return item ? Navigator.buttons(item).find(b => b.key === key) ?? null : null;
+    }
+
+    function show(key: string) {
+        const row = lines.rowOf(key);
+        if (row < 0) {
+            return;
+        }
+        glide.stop();
+        if (row <= (sticky ? 1 : 0)) {
+            view.positionViewAtBeginning();
+            return;
+        }
+        if (row === lines.count - 1) {
+            view.positionViewAtEnd();
+            view.contentY = Math.max(view.originY, view.originY + view.contentHeight + view.bottomMargin - view.height);
+            return;
+        }
+        view.positionViewAtIndex(row, ListView.Contain);
+        view.forceLayout();
+        const item = view.itemAtIndex(row);
+        if (item) {
+            const above = item.y - view.contentY - (sticky ? Look.px(34) : 0);
+            const below = item.y + item.height + Look.px(26) - view.contentY - view.height;
+            if (above < 0) {
+                view.contentY += above;
+            } else if (below > 0) {
+                view.contentY = Math.min(view.contentY + below, view.originY + view.contentHeight + view.bottomMargin - view.height);
+            }
+        }
+    }
+
+    function go(key: string) {
+        currentKey = key;
+        show(key);
+        const button = buttonOf(key);
+        if (button) {
+            button.forceActiveFocus(Qt.TabFocusReason);
+        }
+    }
+
+    // The arrows, asked by the page. False: there is nothing more on that side
+    function stepFrom(item: var, dx: int, dy: int): bool {
+        const key = item.key ?? currentKey;
+        const next = lines.step(key, dx, dy);
+        if (next === key || next.length === 0) {
+            return false;
+        }
+        go(next);
+        return true;
+    }
+
+    function jump(event: var): bool {
+        let key = currentKey;
+        switch (event.key) {
+        case Qt.Key_Home:
+            key = lines.firstKey();
+            break;
+        case Qt.Key_End:
+            key = lines.lastKey();
+            break;
+        case Qt.Key_PageDown:
+        case Qt.Key_PageUp:
+            for (let i = 0; i < 7; ++i) {
+                key = lines.step(key, 0, event.key === Qt.Key_PageDown ? 1 : -1) || key;
+            }
+            break;
+        default:
+            return false;
+        }
+        go(key);
+        return true;
+    }
+
+    // A group at the top of the page
+    function glideTo(row: int) {
+        glide.stop();
+        const before = view.contentY;
+        view.positionViewAtIndex(row, ListView.Beginning);
+        view.forceLayout();
+        const after = view.contentY;
+        view.contentY = before;
+        glide.from = before;
+        glide.to = after;
+        glide.start();
+    }
+
+    NumberAnimation {
+        id: glide
+        target: view
+        property: "contentY"
+        duration: Kirigami.Units.longDuration
+        easing.type: Easing.OutCubic
+    }
+
+    ListView {
+        id: view
+
+        readonly property int topRow: indexAt(width / 2, contentY + 2)
+        readonly property string topGroup: count > 0 ? root.lines.groupAt(Math.max(0, topRow)) : ""
+        readonly property Item topHeader: count > 0 && root.sticky ? itemAtIndex(root.lines.rowOfGroup(topGroup)) : null
+        // How far the title of the next group has pushed the one that stays
+        readonly property real pushed: {
+            if (!root.sticky || topRow < 0) {
+                return 0;
+            }
+            const next = itemAtIndex(indexAt(width / 2, contentY + stuck.height + 1));
+            return next && next.group !== topGroup ? Math.min(0, next.y - contentY - stuck.height) : 0;
+        }
+        readonly property bool under: root.sticky && contentY > originY + 1 && (!topHeader || topHeader.y < contentY)
+
+        anchors.fill: parent
+        model: root.lines
+        // (the page moves the selection)
+        keyNavigationEnabled: false
+        currentIndex: -1
+        boundsBehavior: Flickable.StopAtBounds
+        interactive: contentHeight > height
+        cacheBuffer: Look.px(600)
+        reuseItems: false
+        bottomMargin: root.sticky ? Look.px(12) : 0
+        Accessible.role: Accessible.List
+
+        T.ScrollBar.vertical: SlimBar {
+            parent: root
+            x: root.width + Look.px(6)
+            y: Look.px(4)
+            height: root.height - Look.px(20)
+        }
+
+        layer.enabled: fade.wanted
+        layer.effect: FadeEffect {
+            maskSource: fade
+        }
+
+        onMovementStarted: glide.stop()
+
+        delegate: Item {
+            id: entry
+
+            required property int index
+            required property string line
+            required property string group
+            required property string title
+            required property int total
+            required property bool expanded
+            required property var cells
+
+            width: ListView.view.width
+            height: {
+                switch (line) {
+                case "header":
+                    return Look.px(root.sticky ? (index === 0 ? 32 : 39) : 34);
+                case "child":
+                    return Look.px(41);
+                case "technical":
+                    return Look.px(64);
+                case "best":
+                    return Look.px(cells[0]?.kind === "answers" ? 88 : 69);
+                case "inside":
+                    // (at the foot of the page when there is room)
+                    return Math.max(Look.px(48), view.height - y);
+                }
+                return Look.px(47);
+            }
+
+            Loader {
+                anchors.fill: parent
+                sourceComponent: entry.line === "header" ? header : entry.line === "best" ? best : entry.line === "inside" ? inside : entry.line === "technical" ? technical : cellsRow
+            }
+
+            Component {
+                id: header
+                Item {
+                    Label {
+                        anchors.left: parent.left
+                        anchors.leftMargin: Look.px(8)
+                        anchors.right: more.visible ? more.left : parent.right
+                        anchors.bottom: parent.bottom
+                        height: Look.px(root.sticky ? 32 : 28)
+                        text: entry.title
+                        font.pixelSize: Look.px(root.sticky ? 14 : 13)
+                        font.weight: Font.DemiBold
+                        Accessible.role: Accessible.Heading
+                        Accessible.name: text
+                    }
+                    TextLink {
+                        id: more
+                        readonly property string key: "more:" + entry.group
+                        visible: !entry.expanded
+                        navigable: false
+                        anchors.right: parent.right
+                        anchors.bottom: parent.bottom
+                        anchors.bottomMargin: Look.px(1)
+                        text: Words.t("Show all (%1)", "Vedi tutti (%1)").arg(entry.total)
+                        tailSymbol: "ng:next"
+                        onClicked: root.moreWanted(entry.group)
+                    }
+                }
+            }
+
+            Component {
+                id: cellsRow
+                Row {
+                    spacing: Look.px(8)
+                    Repeater {
+                        model: entry.cells
+                        Item {
+                            id: place
+                            required property var modelData
+                            width: (entry.width - (perLine - 1) * Look.px(8)) / perLine
+                            height: entry.height
+                            readonly property int perLine: root.search ? root.search.columns : root.page.engine.programs.columns
+
+                            Loader {
+                                active: (place.modelData.key ?? "").length > 0
+                                anchors.fill: parent
+                                anchors.bottomMargin: Look.px(1)
+                                anchors.leftMargin: entry.line === "child" ? Look.px(22) : 0
+                                sourceComponent: LineCell {
+                                    lines: root
+                                    cell: place.modelData
+                                    child: entry.line === "child"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            Component {
+                id: best
+                Item {
+                    BestHit {
+                        width: parent.width
+                        height: parent.height - Look.px(1)
+                        lines: root
+                        cell: entry.cells[0] ?? {}
+                    }
+                }
+            }
+
+            Component {
+                id: technical
+                Item {
+                    NavButton {
+                        id: card
+                        readonly property string key: "technical"
+                        y: Look.px(8)
+                        width: parent.width
+                        height: Look.px(52)
+                        corner: Look.px(17)
+                        raised: true
+                        text: entry.title
+                        suggested: root.page.fieldLive && root.currentKey === key
+                        Accessible.description: note.text
+                        Accessible.expandable: true
+                        Accessible.expanded: entry.expanded
+                        onActiveFocusChanged: if (activeFocus) {
+                            root.currentKey = key;
+                        }
+                        onClicked: root.activated(key, entry.cells[0])
+
+                        contentItem: Item {
+                            Tile {
+                                id: tool
+                                x: Look.px(8)
+                                anchors.verticalCenter: parent.verticalCenter
+                                icon: entry.cells[0]?.icon ?? ""
+                                tint: entry.cells[0]?.tint ?? Look.first
+                            }
+                            Column {
+                                anchors.left: tool.right
+                                anchors.leftMargin: Look.px(11)
+                                anchors.right: number.left
+                                anchors.verticalCenter: parent.verticalCenter
+                                Label {
+                                    width: parent.width
+                                    text: entry.title
+                                    font.weight: Font.DemiBold
+                                }
+                                Label {
+                                    id: note
+                                    width: parent.width
+                                    small: true
+                                    color: card.selected ? Look.ink : Look.soft
+                                    text: Words.t("Logs, tests and diagnosis: seldom needed", "Registri, prove e diagnosi: servono di rado")
+                                }
+                            }
+                            Label {
+                                id: number
+                                anchors.right: arrow.left
+                                anchors.rightMargin: Look.px(11)
+                                anchors.verticalCenter: parent.verticalCenter
+                                small: true
+                                color: card.selected ? Look.ink : Look.soft
+                                text: Look.programs(entry.total)
+                            }
+                            Glyph {
+                                id: arrow
+                                anchors.right: parent.right
+                                anchors.rightMargin: Look.px(15)
+                                anchors.verticalCenter: parent.verticalCenter
+                                size: 14
+                                symbol: entry.expanded ? "ng:up" : "ng:down"
+                            }
+                        }
+                        Component.onCompleted: root.page.takeBack(card, root)
+                    }
+                }
+            }
+
+            Component {
+                id: inside
+                Item {
+                    NavButton {
+                        id: deep
+                        readonly property string key: "inside"
+                        width: parent.width
+                        height: Look.px(38)
+                        y: parent.height - height
+                        corner: Look.px(19)
+                        text: entry.cells[0]?.name ?? ""
+                        suggested: root.page.fieldLive && root.currentKey === key
+                        onActiveFocusChanged: if (activeFocus) {
+                            root.currentKey = key;
+                        }
+                        onClicked: root.activated(key, entry.cells[0])
+                        contentItem: Row {
+                            spacing: Look.px(10)
+                            leftPadding: Look.px(12)
+                            Glyph {
+                                anchors.verticalCenter: parent.verticalCenter
+                                symbol: "ng:dolphin"
+                                color: deep.selected ? Look.ink : Look.accent
+                            }
+                            Label {
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: deep.width - Look.px(50)
+                                text: deep.text
+                                color: deep.selected ? Look.ink : Look.accent
+                            }
+                        }
+                        Component.onCompleted: root.page.takeBack(deep, root)
+                    }
+                }
+            }
+        }
+    }
+
+    Label {
+        id: stuck
+        visible: view.under
+        y: view.pushed
+        width: parent.width
+        height: Look.px(32)
+        leftPadding: Look.px(8)
+        text: visible ? root.lines.titleOfGroup(view.topGroup) : ""
+        font.pixelSize: Look.px(14)
+        font.weight: Font.DemiBold
+        // (the title in the list is the one that is read out)
+        Accessible.ignored: true
+    }
+
+    Fade {
+        id: fade
+        anchors.fill: parent
+        cut: view.under ? Math.max(0, stuck.height + view.pushed) : 0
+        above: view.under ? Look.px(14) : !root.sticky && view.contentY > view.originY + 1 ? Look.px(18) : 0
+        below: view.contentY < view.originY + view.contentHeight + view.bottomMargin - view.height - 2 ? Look.px(26) : 0
+    }
+
+    Kirigami.WheelHandler {
+        target: view
+    }
+}

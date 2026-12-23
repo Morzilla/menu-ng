@@ -1,0 +1,31 @@
+<!--
+    SPDX-FileCopyrightText: 2026 Morzilla
+    SPDX-License-Identifier: GPL-2.0-or-later
+-->
+# Menu NG
+
+An application menu for KDE Plasma 6: pinned programs, folders and disks, the last files, every program once with a
+plain description, and one search for all of them. It sits beside Kickoff and shares its favourites.
+
+It knows Dolphin NG and Settings NG and uses them where they are installed; without them it opens KDE's own.
+
+## Building
+
+Needs Qt 6.8, KDE Frameworks 6.33 and Plasma 6 (development files). AppStreamQt is optional: with it a program can be
+uninstalled from its menu.
+
+    cmake -B build -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_INSTALL_PREFIX=/usr
+    cmake --build build
+    ctest --test-dir build
+    sudo cmake --install build
+
+## Where things are
+
+- `applet/`: the widget, its settings and its pages (QML). `MenuPage` holds the views and the keyboard, `Look` the
+  colours and measures, `Navigator.js` what the arrow keys reach.
+- `engine/`: what the pages show (C++). `MenuEngine` holds all of it. Nothing in it waits: disks and databases are read
+  in `worker.h`'s threads, and nothing runs while the menu is closed.
+- `data/programs.json`: group, description and colour of the known programs, in Italian and English. Programs that are
+  not in it are placed by their categories. To add one, write its desktop file's name in lower case without `.desktop`.
+- `data/icons/`: the drawings of the menu itself. They start with `ngmenu-` so that no icon theme takes their place.
+- `autotests/`: grouping, folding, matching and the rest of what can be tested without a desktop.

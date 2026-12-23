@@ -1,0 +1,148 @@
+/*
+    SPDX-FileCopyrightText: 2026 Morzilla
+
+    SPDX-License-Identifier: GPL-2.0-or-later
+*/
+
+// The menu of one program: its last files, what it can do, what can be done with it.
+
+import QtQuick
+import QtQuick.Layouts
+
+PopCard {
+    id: card
+
+    readonly property var menu: page.engine.programMenu
+    readonly property bool hasFiles: page.engine.recentFilesAllowed && menu.files.count > 0
+
+    width: Look.px(319)
+    title: menu.name
+
+    RowLayout {
+        width: parent.width
+        height: Look.px(32)
+        Label {
+            Layout.fillWidth: true
+            Layout.leftMargin: Look.px(9)
+            text: card.hasFiles ? Words.t("Recent files of %1", "File recenti di %1").arg(card.menu.name) : card.menu.name
+            font.weight: Font.DemiBold
+            Accessible.role: Accessible.Heading
+            Accessible.name: text
+        }
+        TextLink {
+            visible: card.hasFiles && card.menu.files.total > card.menu.files.count
+            text: Words.t("Show all", "Vedi tutti")
+            onClicked: card.page.showFilesOf(card.menu.program)
+        }
+    }
+
+    Repeater {
+        model: card.hasFiles ? card.menu.files : null
+        NavButton {
+            id: file
+
+            Component.onCompleted: if (index === 0) {
+                card.first = file;
+            }
+
+            required property int index
+            required property string name
+            required property string when
+            required property string folder
+            required property string badge
+            required property color badgeColour
+            required property url picture
+            required property string mimeType
+
+            width: parent.width
+            height: Look.px(46)
+            corner: Look.px(14)
+            text: name
+            hint: title.truncated ? name : ""
+            inner: show
+            Accessible.role: Accessible.MenuItem
+            Accessible.description: note.text
+            onClicked: {
+                card.menu.files.open(index);
+                card.page.close();
+            }
+
+            contentItem: Item {
+                Thumb {
+                    id: thumb
+                    x: Look.px(8)
+                    anchors.verticalCenter: parent.verticalCenter
+                    small: true
+                    source: file.picture
+                    mimeType: file.mimeType
+                    badge: file.badge
+                    badgeColour: file.badgeColour
+                }
+                Column {
+                    anchors.left: thumb.right
+                    anchors.leftMargin: Look.px(11)
+                    anchors.right: parent.right
+                    anchors.rightMargin: Look.px(42)
+                    anchors.verticalCenter: parent.verticalCenter
+                    Label {
+                        id: title
+                        width: parent.width
+                        text: file.name
+                        elide: Text.ElideMiddle
+                        font.weight: Font.DemiBold
+                    }
+                    Label {
+                        id: note
+                        width: parent.width
+                        small: true
+                        color: file.selected ? Look.ink : Look.soft
+                        text: file.folder.length > 0 ? file.when + " · " + file.folder : file.when
+                    }
+                }
+            }
+
+            IconButton {
+                id: show
+                owner: file
+                anchors.right: parent.right
+                anchors.rightMargin: Look.px(8)
+                anchors.verticalCenter: parent.verticalCenter
+                symbol: "ng:showin"
+                ink: file.selected ? Look.ink : Look.accent
+                text: Words.t("Show in the folder", "Mostra nella cartella")
+                onClicked: {
+                    card.menu.files.showInFolder(file.index);
+                    card.page.close();
+                }
+            }
+        }
+    }
+
+    PopLine {
+        visible: card.hasFiles
+    }
+
+    Repeater {
+        model: card.menu.actions
+        PopRow {
+            required property var modelData
+            text: modelData.text
+            symbol: modelData.icon || "ng:next"
+            onClicked: card.page.runInMenu(modelData.id)
+        }
+    }
+
+    PopLine {
+        visible: card.menu.actions.length > 0
+    }
+
+    Repeater {
+        model: card.menu.management
+        PopRow {
+            required property var modelData
+            text: modelData.text
+            symbol: modelData.icon
+            onClicked: card.page.runInMenu(modelData.id)
+        }
+    }
+}

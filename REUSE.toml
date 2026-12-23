@@ -1,0 +1,11 @@
+version = 1
+
+[[annotations]]
+path = ["applet/metadata.json", "data/programs.json"]
+SPDX-FileCopyrightText = "2026 Morzilla"
+SPDX-License-Identifier = "CC0-1.0"
+
+[[annotations]]
+path = "data/icons/*.svg"
+SPDX-FileCopyrightText = "2026 Morzilla"
+SPDX-License-Identifier = "GPL-2.0-or-later"
