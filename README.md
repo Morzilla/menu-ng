@@ -5,7 +5,8 @@
 # Menu NG
 
 An application menu for KDE Plasma 6: pinned programs, the last files, every program once in plain groups with a
-plain description, and one search for programs, files, folders and settings. It sits beside Kickoff and shares its favourites.
+plain description, and one search for programs, files, folders and settings. The groups are on the left, under the
+first page. It sits beside Kickoff and shares its favourites.
 
 It knows Dolphin NG and Settings NG and uses them where they are installed; without them it opens KDE's own.
 
@@ -33,3 +34,8 @@ uninstalled from its menu.
   not in it are placed by their categories. To add one, write its desktop file's name in lower case without `.desktop`.
 - `data/icons/`: the drawings of the menu itself. They start with `ngmenu-` so that no icon theme takes their place.
 - `autotests/`: grouping, folding, matching and the rest of what can be tested without a desktop.
+
+## State
+
+Early: used on one computer (Fedora 45, Plasma 6.8), tested with a pretend session. Logging out, shutting down and
+uninstalling a program from the menu have not been tried on a real one yet. Texts are in Italian and English.

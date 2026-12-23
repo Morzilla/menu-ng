@@ -29,8 +29,7 @@ Item {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: parent.top
-        anchors.bottom: all.top
-        anchors.bottomMargin: Look.px(8)
+        anchors.bottom: parent.bottom
         barOffset: Look.px(6)
 
         Label {
@@ -199,45 +198,6 @@ Item {
             maximumLineCount: 3
             wrapMode: Text.Wrap
             text: home.engine.recent.historyKept ? Words.t("No recent files.", "Nessun file recente.") : Words.t("The system is set not to remember which files are opened.", "Il sistema è impostato per non ricordare i file aperti.")
-        }
-    }
-
-    NavButton {
-        id: all
-        property bool navArea: true
-        anchors.left: parent.left
-        anchors.right: parent.right
-        anchors.bottom: parent.bottom
-        height: Look.px(42)
-        corner: Look.px(21)
-        raised: true
-        text: Words.t("All programs", "Tutti i programmi")
-        Accessible.description: Words.t("%1 programs", "%1 programmi").arg(home.engine.programs.total)
-        onClicked: home.page.goAll()
-
-        contentItem: RowLayout {
-            spacing: Look.px(11)
-            Glyph {
-                Layout.leftMargin: Look.px(15)
-                size: 17
-                symbol: "ng:grid"
-                fallback: "view-grid-symbolic"
-            }
-            Label {
-                Layout.fillWidth: true
-                text: all.text
-                font.weight: Font.DemiBold
-            }
-            Label {
-                small: true
-                color: all.selected ? Look.ink : Look.soft
-                text: home.engine.programs.total
-            }
-            Glyph {
-                Layout.rightMargin: Look.px(15)
-                size: 14
-                symbol: "ng:next"
-            }
         }
     }
 }

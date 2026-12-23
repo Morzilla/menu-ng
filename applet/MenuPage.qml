@@ -63,11 +63,6 @@ FocusScope {
         engine.pinned.open(row);
     }
 
-    function goAll() {
-        view = "all";
-        field.take();
-    }
-
     function goHome() {
         view = "home";
         field.take();
