@@ -46,25 +46,17 @@ Item {
         }
         glide.stop();
         if (row <= (sticky ? 1 : 0)) {
-            view.positionViewAtBeginning();
+            view.contentY = 0;
             return;
         }
-        if (row === lines.count - 1) {
-            view.positionViewAtEnd();
-            view.contentY = Math.max(view.originY, view.originY + view.contentHeight + view.bottomMargin - view.height);
-            return;
-        }
-        view.positionViewAtIndex(row, ListView.Contain);
-        view.forceLayout();
+        rows.forceLayout();
         const item = view.itemAtIndex(row);
-        if (item) {
-            const above = item.y - view.contentY - (sticky ? Look.px(34) : 0);
-            const below = item.y + item.height + Look.px(26) - view.contentY - view.height;
-            if (above < 0) {
-                view.contentY += above;
-            } else if (below > 0) {
-                view.contentY = Math.min(view.contentY + below, view.originY + view.contentHeight + view.bottomMargin - view.height);
-            }
+        const above = item.y - view.contentY - (sticky ? Look.px(34) : 0);
+        const below = item.y + item.height + Look.px(26) - view.contentY - view.height;
+        if (above < 0) {
+            view.contentY += above;
+        } else if (below > 0) {
+            view.contentY = view.limit(view.contentY + below);
         }
     }
 
@@ -111,15 +103,17 @@ Item {
     }
 
     // A group at the top of the page
-    function glideTo(row: int) {
+    function glideTo(row: int, glides = true) {
         glide.stop();
-        const before = view.contentY;
-        view.positionViewAtIndex(row, ListView.Beginning);
-        view.forceLayout();
-        const after = view.contentY;
-        view.contentY = before;
-        glide.from = before;
-        glide.to = after;
+        // (lines just made have no place yet)
+        rows.forceLayout();
+        const to = view.limit(view.itemAtIndex(row)?.y ?? 0);
+        if (!glides) {
+            view.contentY = to;
+            return;
+        }
+        glide.from = view.contentY;
+        glide.to = to;
         glide.start();
     }
 
@@ -131,31 +125,46 @@ Item {
         easing.type: Easing.OutCubic
     }
 
-    ListView {
+    // Not a ListView: it makes only the lines in sight and guesses the height of the others, and after a jump to a far group
+    // it could be left empty. These are a few dozen.
+    Flickable {
         id: view
 
-        readonly property int topRow: indexAt(width / 2, contentY + 2)
-        readonly property string topGroup: count > 0 ? root.lines.groupAt(Math.max(0, topRow)) : ""
-        readonly property Item topHeader: count > 0 && root.sticky ? itemAtIndex(root.lines.rowOfGroup(topGroup)) : null
+        readonly property int topRow: indexAt(contentY + 2)
+        readonly property string topGroup: repeater.count > 0 ? root.lines.groupAt(Math.max(0, topRow)) : ""
+        readonly property Item topHeader: repeater.count > 0 && root.sticky ? itemAtIndex(root.lines.rowOfGroup(topGroup)) : null
         // How far the title of the next group has pushed the one that stays
         readonly property real pushed: {
             if (!root.sticky || topRow < 0) {
                 return 0;
             }
-            const next = itemAtIndex(indexAt(width / 2, contentY + stuck.height + 1));
+            const next = itemAtIndex(indexAt(contentY + stuck.height + 1));
             return next && next.group !== topGroup ? Math.min(0, next.y - contentY - stuck.height) : 0;
         }
-        readonly property bool under: root.sticky && contentY > originY + 1 && (!topHeader || topHeader.y < contentY)
+        readonly property bool under: root.sticky && contentY > 1 && (!topHeader || topHeader.y < contentY)
+
+        function itemAtIndex(row: int): Item {
+            return row >= 0 && row < repeater.count ? repeater.itemAt(row) : null;
+        }
+
+        function indexAt(y: real): int {
+            for (let row = 0; row < repeater.count; ++row) {
+                const item = repeater.itemAt(row);
+                if (item && y >= item.y && y < item.y + item.height) {
+                    return row;
+                }
+            }
+            return -1;
+        }
+
+        function limit(y: real): real {
+            return Math.max(0, Math.min(y, rows.implicitHeight + bottomMargin - height));
+        }
 
         anchors.fill: parent
-        model: root.lines
-        // (the page moves the selection)
-        keyNavigationEnabled: false
-        currentIndex: -1
+        contentHeight: rows.implicitHeight
         boundsBehavior: Flickable.StopAtBounds
         interactive: contentHeight > height
-        cacheBuffer: Look.px(600)
-        reuseItems: false
         bottomMargin: root.sticky ? Look.px(12) : 0
         Accessible.role: Accessible.List
 
@@ -173,7 +182,22 @@ Item {
 
         onMovementStarted: glide.stop()
 
-        delegate: Item {
+        Column {
+            id: rows
+            width: view.width
+
+            Repeater {
+                id: repeater
+                model: root.lines
+                delegate: lineOf
+            }
+        }
+    }
+
+    Component {
+        id: lineOf
+
+        Item {
             id: entry
 
             required property int index
@@ -184,7 +208,7 @@ Item {
             required property bool expanded
             required property var cells
 
-            width: ListView.view.width
+            width: rows.width
             height: {
                 switch (line) {
                 case "header":
@@ -404,8 +428,8 @@ Item {
         id: fade
         anchors.fill: parent
         cut: view.under ? Math.max(0, stuck.height + view.pushed) : 0
-        above: view.under ? Look.px(14) : !root.sticky && view.contentY > view.originY + 1 ? Look.px(18) : 0
-        below: view.contentY < view.originY + view.contentHeight + view.bottomMargin - view.height - 2 ? Look.px(26) : 0
+        above: view.under ? Look.px(14) : !root.sticky && view.contentY > 1 ? Look.px(18) : 0
+        below: view.contentY < view.contentHeight + view.bottomMargin - view.height - 2 ? Look.px(26) : 0
     }
 
     Kirigami.WheelHandler {

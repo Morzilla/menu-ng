@@ -4,8 +4,8 @@
 -->
 # Menu NG
 
-An application menu for KDE Plasma 6: pinned programs, folders and disks, the last files, every program once with a
-plain description, and one search for all of them. It sits beside Kickoff and shares its favourites.
+An application menu for KDE Plasma 6: pinned programs, the last files, every program once in plain groups with a
+plain description, and one search for programs, files, folders and settings. It sits beside Kickoff and shares its favourites.
 
 It knows Dolphin NG and Settings NG and uses them where they are installed; without them it opens KDE's own.
 

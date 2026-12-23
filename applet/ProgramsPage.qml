@@ -17,14 +17,14 @@ Item {
     property string jumped
     property alias list: list
 
-    function goToGroup(group: string) {
+    function goToGroup(group: string, glides: bool) {
         const lines = engine.programs.lines;
         if (group === "tecnici") {
             engine.programs.technicalOpen = true;
         }
         jumped = group;
         list.currentKey = lines.firstKeyOf(group);
-        list.glideTo(lines.rowOfGroup(group));
+        list.glideTo(lines.rowOfGroup(group), glides);
     }
 
     RowLayout {

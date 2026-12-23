@@ -23,8 +23,6 @@ Item {
 
         applet: Plasmoid
         recentFilesAllowed: Plasmoid.configuration.showFiles
-        places.showPlaces: Plasmoid.configuration.showPlaces
-        places.showDisks: Plasmoid.configuration.showDisks
     }
 
     // (inside an item on purpose: without a parent this model crashes)

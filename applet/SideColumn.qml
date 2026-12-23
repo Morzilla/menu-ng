@@ -4,8 +4,8 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 
-// On the left: the places, or the index of the groups while all the programs are listed. At the foot, who is using the
-// computer, the lock and the way out.
+// On the left, always the same: the first page, and the groups of the programs. At the foot, who is using the computer, the
+// lock and the way out.
 
 import QtQuick
 import QtQuick.Layouts
@@ -16,7 +16,6 @@ Item {
 
     required property var page
     required property MenuEngine engine
-    property bool index: false
     property alias powerButton: power
 
     Item {
@@ -29,21 +28,10 @@ Item {
         anchors.leftMargin: Look.px(10)
         anchors.rightMargin: Look.px(10)
 
-        Loader {
+        GroupIndex {
             anchors.fill: parent
-            active: !side.index
-            sourceComponent: Places {
-                engine: side.engine
-                page: side.page
-            }
-        }
-        Loader {
-            anchors.fill: parent
-            active: side.index
-            sourceComponent: GroupIndex {
-                engine: side.engine
-                page: side.page
-            }
+            engine: side.engine
+            page: side.page
         }
     }
 

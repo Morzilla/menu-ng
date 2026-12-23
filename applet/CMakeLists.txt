@@ -29,8 +29,6 @@ plasma_add_applet(org.morzilla.ngmenu
         Pill.qml
         PinnedCell.qml
         PinnedGrid.qml
-        PlaceLine.qml
-        Places.qml
         PopCard.qml
         PopLine.qml
         PopRow.qml
@@ -58,7 +56,6 @@ plasma_add_applet(org.morzilla.ngmenu
         ${engine}/open.cpp ${engine}/open.h
         ${engine}/picture.cpp ${engine}/picture.h
         ${engine}/pinned.cpp ${engine}/pinned.h
-        ${engine}/places.cpp ${engine}/places.h
         ${engine}/programmenu.cpp ${engine}/programmenu.h
         ${engine}/programs.cpp ${engine}/programs.h
         ${engine}/programtable.cpp ${engine}/programtable.h
@@ -94,7 +91,6 @@ target_link_libraries(org.morzilla.ngmenu PRIVATE
     KF6::GuiAddons
     KF6::IconThemes
     KF6::KIOCore
-    KF6::KIOFileWidgets
     KF6::KIOGui
     KF6::KIOWidgets
     KF6::Notifications

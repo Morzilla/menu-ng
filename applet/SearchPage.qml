@@ -56,7 +56,7 @@ Item {
             }
         }
         function onTextChanged() {
-            list.view.positionViewAtBeginning();
+            list.view.contentY = 0;
         }
         function onChanged() {
             // The selection waits on the best hit until the arrows take it elsewhere

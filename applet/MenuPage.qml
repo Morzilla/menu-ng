@@ -32,7 +32,8 @@ FocusScope {
     property string view: "home"
     readonly property bool searching: field.text.length > 0
     readonly property bool fieldLive: field.live && !pop
-    readonly property string group: programsLoader.item?.group ?? ""
+    // What is chosen on the left: "home", a group of the programs, or nothing while searching
+    readonly property string group: searching ? "" : view === "home" ? "home" : programsLoader.item?.group ?? ""
     readonly property bool powerOpen: powerLoader.item?.open ?? false
     // The program whose menu is open
     readonly property string menuOf: programLoader.item?.open ? engine.programMenu.program : ""
@@ -73,7 +74,17 @@ FocusScope {
     }
 
     function goToGroup(group: string) {
-        programsLoader.item?.goToGroup(group);
+        if (group === "home") {
+            showFilesOf("");
+            homeLoader.item?.toTop();
+            return;
+        }
+        closePop(false);
+        // (from another page one is there at once: only inside the list does it glide)
+        const glides = view === "all" && !searching;
+        field.text = "";
+        view = "all";
+        programsLoader.item?.goToGroup(group, glides);
         field.take();
     }
 
@@ -320,7 +331,7 @@ FocusScope {
         }
         if (!next && dx !== 0) {
             // (to the group one is in, not to the one that happens to be at the same height)
-            const mine = inMain && dx < 0 && sideColumn.index ? Navigator.buttons(sideColumn).find(b => b.held) : null;
+            const mine = inMain && dx < 0 ? Navigator.buttons(sideColumn).find(b => b.held) : null;
             next = mine ? mine : inMain === (dx < 0) ? Navigator.nearest(own, inMain ? sideColumn : main, dx, 0) : null;
         }
         if (next) {
@@ -460,6 +471,7 @@ FocusScope {
             if (root.engine.active) {
                 Look.around = root;
                 field.take();
+                makeReady.start();
                 return;
             }
             // As new for the next time, and light in the meantime
@@ -470,6 +482,7 @@ FocusScope {
             message.text = "";
             field.take();
             homeLoader.item?.toTop();
+            makeReady.stop();
             programsLoader.active = false;
             searchLoader.active = false;
             programLoader.active = false;
@@ -508,6 +521,18 @@ FocusScope {
     onViewChanged: {
         waitForFiles.stop();
         if (view === "all") {
+            // (what is not made yet, now)
+            programsLoader.asynchronous = false;
+            programsLoader.active = true;
+        }
+    }
+
+    // The groups are a click away: their page is made a little at a time once the menu has shown itself
+    Timer {
+        id: makeReady
+        interval: 400
+        onTriggered: if (!programsLoader.active) {
+            programsLoader.asynchronous = true;
             programsLoader.active = true;
         }
     }
@@ -570,7 +595,6 @@ FocusScope {
         height: sideGround.height
         page: root
         engine: root.engine
-        index: root.view === "all" && !root.searching
     }
 
     Item {

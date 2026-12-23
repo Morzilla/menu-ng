@@ -18,14 +18,6 @@
             <min>3</min>
             <max>6</max>
         </entry>
-        <entry name="showPlaces" type="Bool">
-            <label>Show the folders and the tags on the left.</label>
-            <default>true</default>
-        </entry>
-        <entry name="showDisks" type="Bool">
-            <label>Show the disks on the left.</label>
-            <default>true</default>
-        </entry>
         <entry name="showFiles" type="Bool">
             <label>Show the last files on the first page. Privacy: off, they are not asked for at all, nor in the menu of a program.</label>
             <default>true</default>

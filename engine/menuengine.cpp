@@ -28,13 +28,12 @@ MenuEngine::MenuEngine(QObject *parent)
     , m_pinned(m_store, nullptr)
     , m_frequent(m_store, nullptr)
     , m_recent(m_store, nullptr)
-    , m_places(nullptr)
     , m_search(m_store, &m_frequent, nullptr)
     , m_programMenu(m_store, &m_pinned, nullptr)
     , m_session(nullptr)
 {
     // (members, not children: QML must not think it may delete them)
-    for (QObject *part : std::initializer_list<QObject *>{&m_programs, m_programs.lines(), m_programs.groups(), &m_pinned, &m_frequent, &m_recent, &m_places, m_places.folders(), m_places.disks(),
+    for (QObject *part : std::initializer_list<QObject *>{&m_programs, m_programs.lines(), m_programs.groups(), &m_pinned, &m_frequent, &m_recent,
                                                          &m_search, m_search.lines(), &m_programMenu, m_programMenu.files(), &m_session}) {
         QJSEngine::setObjectOwnership(part, QJSEngine::CppOwnership);
     }
@@ -48,7 +47,6 @@ MenuEngine::MenuEngine(QObject *parent)
             refresh();
         }
     });
-    connect(&m_places, &PlacesModel::failed, this, &MenuEngine::tell);
     connect(&m_session, &Session::failed, this, &MenuEngine::tell);
     connect(&m_programMenu, &ProgramMenu::failed, this, &MenuEngine::tell);
 
@@ -97,7 +95,6 @@ void MenuEngine::setActive(bool active)
         m_recent.setProgram({});
     }
     m_recent.setActive(active);
-    m_places.setActive(active);
     m_search.setActive(active);
     m_session.setActive(active);
     Q_EMIT activeChanged();
@@ -200,11 +197,6 @@ FrequentModel *MenuEngine::frequent()
 RecentFilesModel *MenuEngine::recent()
 {
     return &m_recent;
-}
-
-PlacesModel *MenuEngine::places()
-{
-    return &m_places;
 }
 
 SearchModel *MenuEngine::search()

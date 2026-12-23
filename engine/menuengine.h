@@ -15,7 +15,6 @@
 #include <memory>
 
 #include "pinned.h"
-#include "places.h"
 #include "programmenu.h"
 #include "programs.h"
 #include "search.h"
@@ -60,7 +59,6 @@ class MenuEngine : public QObject
     Q_PROPERTY(PinnedModel *pinned READ pinned CONSTANT)
     Q_PROPERTY(FrequentModel *frequent READ frequent CONSTANT)
     Q_PROPERTY(RecentFilesModel *recent READ recent CONSTANT)
-    Q_PROPERTY(PlacesModel *places READ places CONSTANT)
     Q_PROPERTY(SearchModel *search READ search CONSTANT)
     Q_PROPERTY(ProgramMenu *programMenu READ programMenu CONSTANT)
     Q_PROPERTY(Session *session READ session CONSTANT)
@@ -80,7 +78,6 @@ public:
     PinnedModel *pinned();
     FrequentModel *frequent();
     RecentFilesModel *recent();
-    PlacesModel *places();
     SearchModel *search();
     ProgramMenu *programMenu();
     Session *session();
@@ -107,7 +104,6 @@ private:
     PinnedModel m_pinned;
     FrequentModel m_frequent;
     RecentFilesModel m_recent;
-    PlacesModel m_places;
     SearchModel m_search;
     ProgramMenu m_programMenu;
     Session m_session;

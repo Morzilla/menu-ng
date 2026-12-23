@@ -16,15 +16,11 @@ KCM.SimpleKCM {
 
     property string cfg_icon
     property alias cfg_pinnedColumns: columns.value
-    property alias cfg_showPlaces: places.checked
-    property alias cfg_showDisks: disks.checked
     property alias cfg_showFiles: files.checked
 
     // (the dialog also hands over what has no control here)
     property string cfg_iconDefault
     property int cfg_pinnedColumnsDefault
-    property bool cfg_showPlacesDefault
-    property bool cfg_showDisksDefault
     property bool cfg_showFilesDefault
     property var cfg_favorites
     property var cfg_favoritesDefault
@@ -69,20 +65,6 @@ KCM.SimpleKCM {
             Kirigami.FormData.label: Words.t("Pinned programs side by side:", "Programmi fissati per riga:")
             from: 3
             to: 6
-        }
-
-        Item {
-            Kirigami.FormData.isSection: true
-        }
-
-        QQC2.CheckBox {
-            id: places
-            Kirigami.FormData.label: Words.t("On the left:", "A sinistra:")
-            text: Words.t("Folders and tags", "Cartelle ed etichette")
-        }
-        QQC2.CheckBox {
-            id: disks
-            text: Words.t("Disks with their free space", "Dischi con lo spazio libero")
         }
 
         Item {

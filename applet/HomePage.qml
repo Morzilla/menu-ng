@@ -78,7 +78,7 @@ Item {
                     Layout.fillWidth: true
                     Layout.minimumWidth: Look.px(60)
                     small: true
-                    text: Words.t("Used often these days", "Usati spesso in questi giorni")
+                    text: Words.t("Used often", "Usati spesso")
                 }
                 Repeater {
                     model: home.engine.frequent
