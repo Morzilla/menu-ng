@@ -197,38 +197,94 @@ void LinesModel::setLines(const QList<Ng::Line> &lines)
         return;
     }
     const qsizetype before = m_lines.size();
-    const qsizetype shorter = std::min(lines.size(), m_lines.size());
-    qsizetype head = 0;
-    while (head < shorter && lines.at(head) == m_lines.at(head)) {
-        ++head;
-    }
-    qsizetype tail = 0;
-    while (tail < shorter - head && lines.at(lines.size() - 1 - tail) == m_lines.at(m_lines.size() - 1 - tail)) {
-        ++tail;
-    }
-    const qsizetype gone = m_lines.size() - head - tail;
-    const qsizetype come = lines.size() - head - tail;
-    const qsizetype changed = std::min(gone, come);
-    for (qsizetype i = 0; i < changed; ++i) {
-        m_lines[head + i] = lines.at(head + i);
-    }
-    if (changed > 0) {
-        Q_EMIT dataChanged(index(head), index(head + changed - 1));
-    }
-    if (come > gone) {
-        beginInsertRows({}, head + changed, head + come - 1);
-        for (qsizetype i = changed; i < come; ++i) {
-            m_lines.insert(head + i, lines.at(head + i));
+    const auto endOf = [](const QList<Ng::Line> &all, qsizetype from) {
+        qsizetype to = from;
+        while (to < all.size() && all.at(to).group == all.at(from).group) {
+            ++to;
         }
-        endInsertRows();
-    } else if (gone > come) {
-        beginRemoveRows({}, head + changed, head + gone - 1);
-        m_lines.remove(head + changed, gone - changed);
-        endRemoveRows();
+        return to;
+    };
+    // Group by group: a line more in one does not move those of all the groups after it. `at` is the place in both lists,
+    // which are the same up to there
+    qsizetype at = 0;
+    while (at < lines.size() || at < m_lines.size()) {
+        const bool more = at < lines.size();
+        if (more && at < m_lines.size() && lines.at(at).group == m_lines.at(at).group) {
+            const qsizetype to = endOf(lines, at);
+            replace(at, endOf(m_lines, at) - at, lines.sliced(at, to - at));
+            at = to;
+            continue;
+        }
+        // Groups that are only in the old list go, those that are only in the new one come
+        const auto isIn = [](const QList<Ng::Line> &all, qsizetype from, const QString &group) {
+            return std::any_of(all.cbegin() + from, all.cend(), [&group](const Ng::Line &line) {
+                return line.group == group;
+            });
+        };
+        qsizetype to = at;
+        while (to < m_lines.size() && !isIn(lines, at, m_lines.at(to).group)) {
+            ++to;
+        }
+        if (to > at) {
+            replace(at, to - at, {});
+            continue;
+        }
+        to = at + 1;
+        while (to < lines.size() && (at >= m_lines.size() || lines.at(to).group != m_lines.at(at).group)) {
+            ++to;
+        }
+        replace(at, 0, lines.sliced(at, to - at));
+        at = to;
     }
+    ++m_version;
+    Q_EMIT linesChanged();
     if (before != m_lines.size()) {
         Q_EMIT countChanged();
     }
+}
+
+void LinesModel::replace(qsizetype at, qsizetype size, const QList<Ng::Line> &lines)
+{
+    const qsizetype shorter = std::min(lines.size(), size);
+    qsizetype head = 0;
+    while (head < shorter && lines.at(head) == m_lines.at(at + head)) {
+        ++head;
+    }
+    qsizetype tail = 0;
+    while (tail < shorter - head && lines.at(lines.size() - 1 - tail) == m_lines.at(at + size - 1 - tail)) {
+        ++tail;
+    }
+    const qsizetype gone = size - head - tail;
+    const qsizetype come = lines.size() - head - tail;
+    const qsizetype first = at + head;
+    const qsizetype changed = std::min(gone, come);
+    for (qsizetype i = 0; i < changed;) {
+        // (only the runs that differ: a line told again is drawn again)
+        qsizetype to = i;
+        for (; to < changed && lines.at(head + to) != m_lines.at(first + to); ++to) {
+            m_lines[first + to] = lines.at(head + to);
+        }
+        if (to > i) {
+            Q_EMIT dataChanged(index(first + i), index(first + to - 1));
+        }
+        i = to + 1;
+    }
+    if (come > gone) {
+        beginInsertRows({}, first + changed, first + come - 1);
+        for (qsizetype i = changed; i < come; ++i) {
+            m_lines.insert(first + i, lines.at(head + i));
+        }
+        endInsertRows();
+    } else if (gone > come) {
+        beginRemoveRows({}, first + changed, first + gone - 1);
+        m_lines.remove(first + changed, gone - changed);
+        endRemoveRows();
+    }
+}
+
+int LinesModel::version() const
+{
+    return m_version;
 }
 
 QString LinesModel::step(const QString &key, int dx, int dy) const
@@ -245,6 +301,37 @@ QString LinesModel::lastKey() const
 {
     const QStringList all = Ng::keys(m_lines);
     return all.isEmpty() ? QString() : all.constLast();
+}
+
+QString LinesModel::beside(const QString &key) const
+{
+    const QString group = groupAt(rowOf(key));
+    QList<Ng::Line> rows;
+    for (const Ng::Line &line : m_lines) {
+        if (line.group == group && line.kind == "row"_L1) {
+            rows.append(line);
+        }
+    }
+    const QStringList all = Ng::keys(rows);
+    const qsizetype at = all.indexOf(key);
+    if (at < 0) {
+        return Ng::step(m_lines, key, 0, 1);
+    }
+    if (all.size() < 2) {
+        // The whole group goes with it: the first thing after the group, or the last one before it
+        QString before;
+        bool passed = false;
+        for (const Ng::Line &line : m_lines) {
+            const QStringList own = line.group == group ? QStringList() : Ng::keys({line});
+            passed = passed || line.group == group;
+            if (passed && !own.isEmpty()) {
+                return own.constFirst();
+            }
+            before = own.isEmpty() ? before : own.constLast();
+        }
+        return before;
+    }
+    return all.at(at + 1 < all.size() ? at + 1 : at - 1);
 }
 
 bool LinesModel::contains(const QString &key) const

@@ -6,7 +6,6 @@
 
 import QtQuick
 import QtQuick.Templates as T
-import org.kde.kirigami as Kirigami
 
 T.ScrollBar {
     id: bar
@@ -14,16 +13,7 @@ T.ScrollBar {
     implicitWidth: Look.px(5)
     Accessible.ignored: true
     minimumSize: 0.08
-    // Seen only while it is of use
-    property bool quiet: false
-    opacity: !quiet || active || hovered || pressed ? 1 : 0
     policy: size < 1 ? T.ScrollBar.AlwaysOn : T.ScrollBar.AlwaysOff
-
-    Behavior on opacity {
-        NumberAnimation {
-            duration: Kirigami.Units.longDuration
-        }
-    }
 
     background: Rectangle {
         visible: bar.size < 1

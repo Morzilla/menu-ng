@@ -4,7 +4,8 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 
-// The menu of one program: its last files, what it can do, what can be done with it.
+// The menu of one program: its last files, what it can do, what can be done with it. "Move to…" turns the card over: the
+// groups are on the other side.
 
 import QtQuick
 import QtQuick.Layouts
@@ -15,10 +16,34 @@ PopCard {
     readonly property var menu: page.engine.programMenu
     readonly property bool hasFiles: page.engine.recentFilesAllowed && menu.files.count > 0
 
+    // The list of the groups is shown
+    property bool choosing: false
+
     width: Look.px(319)
-    title: menu.name
+    title: choosing ? Words.t("Move %1 to", "Sposta %1 in").arg(menu.name) : menu.name
+    onOpenChanged: if (open) {
+        choosing = false;
+    }
+
+    function turn(over: bool) {
+        choosing = over;
+        settle();
+        page.focusFirst(card, over ? places.present : moveRow);
+    }
+
+    // Escape and the left arrow, asked by the page. False: there is nothing to go back to
+    function stepBack(): bool {
+        if (!choosing) {
+            return false;
+        }
+        turn(false);
+        return true;
+    }
+
+    property Item moveRow: null
 
     RowLayout {
+        visible: !card.choosing
         width: parent.width
         height: Look.px(32)
         Label {
@@ -40,6 +65,7 @@ PopCard {
         model: card.hasFiles ? card.menu.files : null
         NavButton {
             id: file
+            visible: !card.choosing
 
             Component.onCompleted: if (index === 0) {
                 card.first = file;
@@ -119,13 +145,14 @@ PopCard {
     }
 
     PopLine {
-        visible: card.hasFiles
+        visible: card.hasFiles && !card.choosing
     }
 
     Repeater {
         model: card.menu.actions
         PopRow {
             required property var modelData
+            visible: !card.choosing
             text: modelData.text
             symbol: modelData.icon || "ng:next"
             onClicked: card.page.runInMenu(modelData.id)
@@ -133,16 +160,87 @@ PopCard {
     }
 
     PopLine {
-        visible: card.menu.actions.length > 0
+        visible: card.menu.actions.length > 0 && !card.choosing
     }
 
     Repeater {
         model: card.menu.management
         PopRow {
             required property var modelData
+            readonly property bool more: modelData.id === "move"
+            visible: !card.choosing
             text: modelData.text
             symbol: modelData.icon
-            onClicked: card.page.runInMenu(modelData.id)
+            opensMore: more
+            Component.onCompleted: if (more) {
+                card.moveRow = this;
+            }
+            onClicked: if (more) {
+                card.turn(true);
+            } else {
+                card.page.runInMenu(modelData.id);
+            }
         }
+    }
+
+    // The other side ---------------------------------------------------------------------------------------------------
+
+    RowLayout {
+        visible: card.choosing
+        width: parent.width
+        height: Look.px(34)
+        spacing: Look.px(5)
+        IconButton {
+            Layout.leftMargin: Look.px(3)
+            symbol: "ng:back"
+            text: Words.t("Back", "Indietro")
+            onClicked: card.turn(false)
+        }
+        Label {
+            Layout.fillWidth: true
+            Layout.rightMargin: Look.px(9)
+            text: card.title
+            font.weight: Font.DemiBold
+            Accessible.role: Accessible.Heading
+            Accessible.name: text
+        }
+    }
+
+    Repeater {
+        id: places
+        property Item present: null
+        model: card.choosing ? card.menu.groups : []
+        PopRow {
+            id: place
+            required property var modelData
+            height: Look.px(33)
+            text: modelData.text
+            symbol: modelData.icon
+            tint: modelData.tint
+            tailSymbol: modelData.here ? "ng:tick" : ""
+            emphasis: modelData.here
+            Accessible.role: Accessible.RadioButton
+            checkable: true
+            checked: modelData.here
+            Component.onCompleted: if (modelData.here) {
+                places.present = place;
+            }
+            onClicked: if (modelData.here) {
+                card.page.closePop();
+            } else {
+                card.page.moveInMenu(modelData.id);
+            }
+        }
+    }
+
+    PopLine {
+        visible: card.choosing && card.menu.moved
+    }
+    PopRow {
+        visible: card.choosing && card.menu.moved
+        text: Words.t("Back to its usual group", "Rimetti dove stava")
+        symbol: "ng:undo"
+        amongTiles: true
+        onClicked: card.page.moveInMenu("moveBack")
     }
 }

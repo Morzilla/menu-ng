@@ -37,6 +37,7 @@ struct Program {
     QString fullName;
     QString subtitle; // may be empty
     QString group; // a Group's id
+    QString usual; // the group it is in when nobody has moved it
     QString icon;
     QString path;
     QString parent; // the id of the NG version this one is folded under
@@ -69,8 +70,9 @@ public:
     QList<Group> groups() const;
     Group group(const QString &id) const;
 
-    /** Every program once, in the order of the groups and by name within one; the folded ones follow their NG version. */
-    QList<Program> arrange(const QList<Facts> &facts) const;
+    /** Every program once, in the order of the groups and by name within one; the folded ones follow their NG version.
+     *  `moved`: the groups the user has chosen, by key(); one that does not exist any more is not looked at. */
+    QList<Program> arrange(const QList<Facts> &facts, const QHash<QString, QString> &moved = {}) const;
 
     Program describe(const Facts &facts) const;
     int size() const;

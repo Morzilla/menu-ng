@@ -7,6 +7,7 @@
 #include "menuengine.h"
 #include "iconlook.h"
 #include "open.h"
+#include "order.h"
 #include "words.h"
 #include "worker.h"
 
@@ -145,6 +146,22 @@ void MenuEngine::prepare()
     IconLook::prepare(icons);
 }
 
+QHash<QString, double> MenuEngine::scoresOf(const QList<Usage::Used> &used) const
+{
+    const QDateTime now = QDateTime::currentDateTime();
+    QHash<QString, double> scores;
+    QSet<QString> seen;
+    for (const Usage::Used &u : used) {
+        // (the same record may be among the most used and among the last ones)
+        const Ng::Program *p = seen.contains(u.resource) ? nullptr : m_store->findAgent(u.resource);
+        seen.insert(u.resource);
+        if (p) {
+            scores[p->id] += Ng::faded(u.score, u.last, now);
+        }
+    }
+    return scores;
+}
+
 void MenuEngine::refresh()
 {
     const QString activity = m_activities->currentActivity();
@@ -170,6 +187,9 @@ void MenuEngine::refresh()
                 return;
             }
             m_frequent.setUsed(answer.often);
+            if (!m_programs.isHeld()) {
+                m_store->setUse(scoresOf(answer.often + answer.last));
+            }
             // (a new program opened from somewhere else, the software centre for one, is not new any more)
             for (const Usage::Used &used : answer.last) {
                 if (const Ng::Program *p = m_store->findAgent(used.resource); p && p->isNew && used.last.date() >= m_store->newSince(p->id)) {

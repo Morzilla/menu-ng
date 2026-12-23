@@ -6,6 +6,7 @@
 
 #include "programs.h"
 #include "open.h"
+#include "order.h"
 
 #include <KConfigGroup>
 #include <KServiceGroup>
@@ -105,6 +106,11 @@ ProgramStore::ProgramStore()
     connect(&m_save, &QTimer::timeout, this, [this] {
         KConfigGroup group = KSharedConfig::openStateConfig(u"ngmenustaterc"_s)->group(u"Programs"_s);
         group.writeEntry("Seen", m_new.save());
+        if (m_order.isEmpty()) {
+            group.deleteEntry("Order"); // (nothing of a history that is not kept any more)
+        } else {
+            group.writeEntry("Order", m_order);
+        }
         group.syncLater();
     });
 }
@@ -124,7 +130,13 @@ void ProgramStore::load()
     walk(KServiceGroup::root(), m_hidden, seen, facts);
 
     if (!m_loaded) {
-        m_new.load(KSharedConfig::openStateConfig(u"ngmenustaterc"_s)->group(u"Programs"_s).readEntry("Seen", QStringList()));
+        const KConfigGroup state = KSharedConfig::openStateConfig(u"ngmenustaterc"_s)->group(u"Programs"_s);
+        m_new.load(state.readEntry("Seen", QStringList()));
+        m_order = state.readEntry("Order", QStringList());
+        const QStringList moved = state.readEntry("Moved", QStringList());
+        for (const QString &line : moved) {
+            m_moved.insert(line.section(u'|', 0, 0), line.section(u'|', 1));
+        }
     }
     const QDate today = QDate::currentDate();
     m_day = today;
@@ -132,16 +144,77 @@ void ProgramStore::load()
     if (!facts.isEmpty() && m_new.update(QStringList(seen.cbegin(), seen.cend()), today)) {
         m_save.start();
     }
-    QList<Ng::Program> programs = Ng::ProgramTable::self().arrange(facts);
+    m_facts = facts;
+    m_loaded = true;
+    arrange();
+}
+
+void ProgramStore::arrange()
+{
+    QList<Ng::Program> programs = Ng::ProgramTable::self().arrange(m_facts, m_moved);
     m_byKey.clear();
     for (int i = 0; i < programs.size(); ++i) {
-        programs[i].isNew = m_new.isNew(programs.at(i).id, today);
+        programs[i].isNew = m_new.isNew(programs.at(i).id, m_day);
         m_byKey.insert(Ng::ProgramTable::key(programs.at(i).id), i);
     }
-    m_loaded = true;
     if (programs != m_programs) {
         m_programs = programs;
         Q_EMIT changed();
+    }
+}
+
+void ProgramStore::move(const QString &id, const QString &group)
+{
+    const Ng::Program *p = find(id);
+    if (!p) {
+        return;
+    }
+    const QString key = Ng::ProgramTable::key(p->id);
+    m_order.removeOne(p->id); // (it finds its place among the others)
+    if (group.isEmpty() || group == p->usual) {
+        m_moved.remove(key);
+    } else {
+        m_moved.insert(key, group);
+    }
+    QStringList lines;
+    for (auto it = m_moved.cbegin(); it != m_moved.cend(); ++it) {
+        lines.append(it.key() + u'|' + it.value());
+    }
+    lines.sort();
+    KConfigGroup state = KSharedConfig::openStateConfig(u"ngmenustaterc"_s)->group(u"Programs"_s);
+    state.writeEntry("Moved", lines);
+    state.syncLater();
+    {
+        // (told once, when the order is right too)
+        const QSignalBlocker quiet(this);
+        arrange();
+        settle();
+    }
+    Q_EMIT changed();
+}
+
+const QStringList &ProgramStore::order() const
+{
+    return m_order;
+}
+
+void ProgramStore::setUse(const QHash<QString, double> &scores)
+{
+    m_scores = scores;
+    m_asked = true;
+    settle();
+}
+
+void ProgramStore::settle()
+{
+    if (!m_asked) {
+        return; // (the order of the last time stands)
+    }
+    const QStringList order = Ng::settle(m_programs, m_order, m_scores);
+    if (order != m_order) {
+        m_order = order;
+        m_save.start();
+        Q_EMIT orderChanged();
     }
 }
 
@@ -292,6 +365,11 @@ ProgramsPage::ProgramsPage(std::shared_ptr<ProgramStore> store, QObject *parent)
             rebuild();
         }
     });
+    connect(m_store.get(), &ProgramStore::orderChanged, this, [this] {
+        if (m_mostUsedFirst) {
+            rebuild();
+        }
+    });
 }
 
 LinesModel *ProgramsPage::lines()
@@ -321,6 +399,20 @@ void ProgramsPage::setColumns(int columns)
         m_columns = columns;
         rebuild();
         Q_EMIT columnsChanged();
+    }
+}
+
+bool ProgramsPage::mostUsedFirst() const
+{
+    return m_mostUsedFirst;
+}
+
+void ProgramsPage::setMostUsedFirst(bool first)
+{
+    if (first != m_mostUsedFirst) {
+        m_mostUsedFirst = first;
+        rebuild();
+        Q_EMIT mostUsedFirstChanged();
     }
 }
 
@@ -359,12 +451,23 @@ void ProgramsPage::toggleChildren(const QString &id)
 
 void ProgramsPage::collapse()
 {
+    m_held = false;
     m_open.clear();
     if (m_technicalOpen) {
         setTechnicalOpen(false);
     } else {
         rebuild();
     }
+}
+
+void ProgramsPage::hold()
+{
+    m_held = true;
+}
+
+bool ProgramsPage::isHeld() const
+{
+    return m_held;
 }
 
 void ProgramsPage::ensure()
@@ -384,7 +487,7 @@ void ProgramsPage::rebuild()
         return;
     }
     const QList<Ng::Group> groups = Ng::ProgramTable::self().groups();
-    const QList<Ng::Program> &programs = m_store->programs();
+    const QList<Ng::Program> programs = m_mostUsedFirst ? Ng::arrangedBy(m_store->order(), m_store->programs()) : m_store->programs();
     m_lines.setLines(Ng::programLines(programs, groups, m_columns, m_open, m_technicalOpen));
     QList<GroupsModel::Row> rows;
     int total = 0;

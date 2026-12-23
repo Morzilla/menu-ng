@@ -17,11 +17,13 @@ KCM.SimpleKCM {
     property string cfg_icon
     property alias cfg_pinnedColumns: columns.value
     property alias cfg_showFiles: files.checked
+    property bool cfg_mostUsedFirst
 
     // (the dialog also hands over what has no control here)
     property string cfg_iconDefault
     property int cfg_pinnedColumnsDefault
     property bool cfg_showFilesDefault
+    property bool cfg_mostUsedFirstDefault
     property var cfg_favorites
     property var cfg_favoritesDefault
     property bool cfg_favoritesPortedToKAstats
@@ -65,6 +67,14 @@ KCM.SimpleKCM {
             Kirigami.FormData.label: Words.t("Pinned programs side by side:", "Programmi fissati per riga:")
             from: 3
             to: 6
+        }
+
+        QQC2.ComboBox {
+            Kirigami.FormData.label: Words.t("Order of the programs:", "Ordine dei programmi:")
+            model: [Words.t("Most used first", "Prima i più usati"), Words.t("Alphabetical", "Alfabetico")]
+            currentIndex: root.cfg_mostUsedFirst ? 0 : 1
+            Accessible.name: Words.t("Order of the programs in each group", "Ordine dei programmi in ogni gruppo")
+            onActivated: index => root.cfg_mostUsedFirst = index === 0
         }
 
         Item {

@@ -22,6 +22,10 @@
             <label>Show the last files on the first page. Privacy: off, they are not asked for at all, nor in the menu of a program.</label>
             <default>true</default>
         </entry>
+        <entry name="mostUsedFirst" type="Bool">
+            <label>In each group of the programs the most used ones come first. Off: by name.</label>
+            <default>true</default>
+        </entry>
         <entry name="favorites" type="StringList">
             <label>What is pinned the first time, when Plasma knows no favourites yet.</label>
             <default>preferred://browser,org.kde.kontact.desktop,systemsettings.desktop,org.kde.dolphin.desktop,org.kde.discover.desktop</default>

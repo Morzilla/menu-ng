@@ -54,6 +54,7 @@ plasma_add_applet(org.morzilla.ngmenu
         ${engine}/lines.cpp ${engine}/lines.h
         ${engine}/menuengine.cpp ${engine}/menuengine.h
         ${engine}/open.cpp ${engine}/open.h
+        ${engine}/order.cpp ${engine}/order.h
         ${engine}/picture.cpp ${engine}/picture.h
         ${engine}/pinned.cpp ${engine}/pinned.h
         ${engine}/programmenu.cpp ${engine}/programmenu.h

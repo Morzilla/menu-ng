@@ -80,6 +80,21 @@ Item {
         return true;
     }
 
+    // The lines change and what one was looking at stays where it is: the group of this program, or the next thing if the
+    // group goes with it
+    function changeAround(key: string, change: var) {
+        const next = lines.beside(key);
+        const group = lines.groupAt(lines.rowOf(key));
+        const place = row => view.itemAtIndex(row)?.y ?? NaN;
+        const ofGroup = place(lines.rowOfGroup(group));
+        const ofNext = place(lines.rowOf(next));
+        glide.stop();
+        change();
+        rows.forceLayout();
+        const moved = lines.rowOfGroup(group) >= 0 ? place(lines.rowOfGroup(group)) - ofGroup : place(lines.rowOf(next)) - ofNext;
+        view.contentY = view.limit(view.contentY + (moved || 0));
+    }
+
     function jump(event: var): bool {
         let key = currentKey;
         switch (event.key) {
@@ -131,8 +146,8 @@ Item {
         id: view
 
         readonly property int topRow: indexAt(contentY + 2)
-        readonly property string topGroup: repeater.count > 0 ? root.lines.groupAt(Math.max(0, topRow)) : ""
-        readonly property Item topHeader: repeater.count > 0 && root.sticky ? itemAtIndex(root.lines.rowOfGroup(topGroup)) : null
+        readonly property string topGroup: root.lines.version > 0 && repeater.count > 0 ? root.lines.groupAt(Math.max(0, topRow)) : ""
+        readonly property Item topHeader: root.lines.version > 0 && repeater.count > 0 && root.sticky ? itemAtIndex(root.lines.rowOfGroup(topGroup)) : null
         // How far the title of the next group has pushed the one that stays
         readonly property real pushed: {
             if (!root.sticky || topRow < 0) {
@@ -410,18 +425,24 @@ Item {
         }
     }
 
-    Label {
-        id: stuck
-        visible: view.under
-        y: view.pushed
+    // (pushed out it goes under the edge, not over the title of the page)
+    Item {
         width: parent.width
-        height: Look.px(32)
-        leftPadding: Look.px(8)
-        text: visible ? root.lines.titleOfGroup(view.topGroup) : ""
-        font.pixelSize: Look.px(14)
-        font.weight: Font.DemiBold
-        // (the title in the list is the one that is read out)
-        Accessible.ignored: true
+        height: stuck.height
+        clip: view.pushed < 0
+        Label {
+            id: stuck
+            visible: view.under
+            y: view.pushed
+            width: parent.width
+            height: Look.px(32)
+            leftPadding: Look.px(8)
+            text: visible ? root.lines.titleOfGroup(view.topGroup) : ""
+            font.pixelSize: Look.px(14)
+            font.weight: Font.DemiBold
+            // (the title in the list is the one that is read out)
+            Accessible.ignored: true
+        }
     }
 
     Fade {

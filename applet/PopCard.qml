@@ -48,13 +48,23 @@ FocusScope {
         column.forceLayout();
     }
 
+    // Other lines have come under the pointer: the second half of a double click must not press them
+    readonly property alias settling: moment.running
+    function settle() {
+        moment.restart();
+    }
+
     function reveal(item: Item) {
         const y = item.mapToItem(column, 0, 0).y;
-        if (y < scroller.contentY) {
-            scroller.contentY = y;
-        } else if (y + item.height > scroller.contentY + scroller.height) {
-            scroller.contentY = y + item.height - scroller.height;
+        // (with a piece of the next line, that says there is more)
+        const room = Look.px(16);
+        let to = scroller.contentY;
+        if (y - room < to) {
+            to = y - room;
+        } else if (y + item.height + room > to + scroller.height) {
+            to = y + item.height + room - scroller.height;
         }
+        scroller.contentY = Math.max(0, Math.min(to, column.height - scroller.height));
     }
 
     RectangularShadow {
@@ -99,6 +109,14 @@ FocusScope {
         Column {
             id: column
             width: scroller.width
+        }
+    }
+    MouseArea {
+        anchors.fill: parent
+        visible: pop.settling
+        Timer {
+            id: moment
+            interval: Application.styleHints.mouseDoubleClickInterval
         }
     }
 }

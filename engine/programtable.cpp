@@ -78,7 +78,7 @@ bool ProgramTable::load(const QByteArray &json, bool inItalian)
                           say(o, "name_it", "name_en"),
                           words,
                           m_tints.value(o.value("tint"_L1).toString()),
-                          o.value("technical"_L1).toBool()};
+                          o.value("group"_L1).toString() == QLatin1String(TechnicalGroup)};
         const QJsonArray ids = o.value("ids"_L1).toArray();
         for (const QJsonValue &id : ids) {
             m_entries.insert(id.toString(), entry);
@@ -109,30 +109,44 @@ QString ProgramTable::groupFor(const Facts &facts)
     // image viewer says Office too, a mail program Office and Network)
     static const QList<std::pair<QString, QStringList>> rules{
         {u"giochi"_s, {u"Game"_s}},
-        {u"internet"_s,
-         {u"WebBrowser"_s, u"Email"_s, u"InstantMessaging"_s, u"Chat"_s, u"IRCClient"_s, u"VideoConference"_s, u"Telephony"_s, u"Feed"_s, u"News"_s, u"P2P"_s,
-          u"FileTransfer"_s, u"RemoteAccess"_s, u"ContactManagement"_s}},
-        {u"sviluppo"_s, {u"IDE"_s, u"Debugger"_s, u"Profiling"_s, u"RevisionControl"_s, u"GUIDesigner"_s, u"WebDevelopment"_s, u"Building"_s}},
-        {u"documenti"_s, {u"Scanning"_s, u"OCR"_s, u"WordProcessor"_s, u"Spreadsheet"_s, u"Presentation"_s, u"Calendar"_s, u"Dictionary"_s, u"Finance"_s}},
+        {u"internet"_s, {u"WebBrowser"_s}},
+        {u"telefono"_s, {u"RemoteAccess"_s, u"TelephonyTools"_s}},
+        {u"posta"_s, {u"Email"_s, u"InstantMessaging"_s, u"Chat"_s, u"IRCClient"_s, u"VideoConference"_s, u"Telephony"_s, u"ContactManagement"_s}},
+        {u"internet"_s, {u"Feed"_s, u"News"_s, u"P2P"_s, u"FileTransfer"_s, u"Maps"_s}},
+        {u"sviluppo"_s, {u"IDE"_s, u"Debugger"_s, u"Profiling"_s, u"RevisionControl"_s, u"GUIDesigner"_s, u"WebDevelopment"_s, u"Building"_s, u"Translation"_s}},
+        {u"documenti"_s,
+         {u"Scanning"_s, u"OCR"_s, u"WordProcessor"_s, u"Spreadsheet"_s, u"Presentation"_s, u"Calendar"_s, u"ProjectManagement"_s, u"Dictionary"_s, u"Finance"_s}},
         {u"foto"_s, {u"Photography"_s, u"RasterGraphics"_s, u"VectorGraphics"_s, u"2DGraphics"_s, u"3DGraphics"_s}},
-        {u"strumenti"_s, {u"TerminalEmulator"_s, u"Calculator"_s, u"Archiving"_s, u"Compression"_s, u"Clock"_s, u"Accessibility"_s, u"TextTools"_s}},
-        {u"sistema"_s, {u"Settings"_s, u"PackageManager"_s, u"FileManager"_s, u"Filesystem"_s, u"HardwareSettings"_s, u"Monitor"_s}},
+        {u"file"_s, {u"FileManager"_s, u"FileTools"_s, u"Filesystem"_s, u"Archiving"_s, u"Compression"_s, u"DiscBurning"_s}},
+        {u"accessori"_s, {u"Calculator"_s, u"Clock"_s, u"Accessibility"_s, u"TextTools"_s}},
+        {u"sistema"_s, {u"TerminalEmulator"_s, u"Settings"_s, u"PackageManager"_s, u"HardwareSettings"_s, u"Monitor"_s}},
         {u"video"_s, {u"AudioVideo"_s, u"Audio"_s, u"Video"_s, u"Player"_s, u"Music"_s}},
         {u"sviluppo"_s, {u"Development"_s}},
         {u"foto"_s, {u"Graphics"_s}},
-        {u"documenti"_s, {u"Office"_s, u"Education"_s, u"Science"_s, u"TextEditor"_s}},
+        {u"documenti"_s, {u"Office"_s, u"TextEditor"_s}},
+        {u"accessori"_s, {u"Education"_s, u"Science"_s}},
         {u"internet"_s, {u"Network"_s}},
-        {u"strumenti"_s, {u"Utility"_s}},
-        {u"sistema"_s, {u"System"_s, u"Documentation"_s}},
+        // (what looks after the system often says Utility too)
+        {u"sistema"_s, {u"System"_s}},
+        {u"accessori"_s, {u"Utility"_s}},
+        {u"sistema"_s, {u"Documentation"_s}},
     };
+    const auto says = [&facts](QLatin1String name) {
+        return facts.categories.contains(name, Qt::CaseInsensitive);
+    };
+    // (PDFs and scans are pictures to their makers; a drawing program has no Viewer)
+    const bool papers = says("Office"_L1) && !says("Photography"_L1) && !says("RasterGraphics"_L1) && (says("Viewer"_L1) || !says("VectorGraphics"_L1));
     for (const auto &[group, names] : rules) {
+        if (papers && group == "foto"_L1) {
+            continue;
+        }
         for (const QString &name : names) {
             if (facts.categories.contains(name, Qt::CaseInsensitive)) {
                 return group;
             }
         }
     }
-    return u"strumenti"_s;
+    return u"accessori"_s;
 }
 
 QString ProgramTable::subtitleFor(const Facts &facts)
@@ -153,11 +167,15 @@ QString ProgramTable::subtitleFor(const Facts &facts)
 
 bool ProgramTable::looksTechnical(const Facts &facts)
 {
-    // (a terminal program that nobody has described says nothing to who does not know it already)
-    static const QStringList names{u"Debugger"_s, u"Profiling"_s};
-    return (facts.terminal && !facts.categories.contains("Game"_L1)) || std::ranges::any_of(names, [&facts](const QString &name) {
-               return facts.categories.contains(name, Qt::CaseInsensitive);
-           });
+    const auto says = [&facts](QLatin1String name) {
+        return facts.categories.contains(name, Qt::CaseInsensitive);
+    };
+    if (says("Game"_L1)) {
+        return false;
+    }
+    // (a terminal program that nobody has described says nothing to who does not know it already; an editor for
+    // programmers that can debug too is still an editor)
+    return facts.terminal || (!says("IDE"_L1) && (says("Debugger"_L1) || says("Profiling"_L1)));
 }
 
 Program ProgramTable::describe(const Facts &facts) const
@@ -195,6 +213,7 @@ Program ProgramTable::describe(const Facts &facts) const
     if (p.technical) {
         p.group = QLatin1String(TechnicalGroup);
     }
+    p.usual = p.group;
     for (const QString &more : {facts.genericName, facts.comment}) {
         if (!more.isEmpty()) {
             p.keywords << more;
@@ -203,13 +222,18 @@ Program ProgramTable::describe(const Facts &facts) const
     return p;
 }
 
-QList<Program> ProgramTable::arrange(const QList<Facts> &facts) const
+QList<Program> ProgramTable::arrange(const QList<Facts> &facts, const QHash<QString, QString> &moved) const
 {
     QHash<QString, Program> all; // by key: the same program in two menus is one
     for (const Facts &f : facts) {
         const QString k = key(f.id);
         if (!k.isEmpty() && !all.contains(k)) {
-            all.insert(k, describe(f));
+            Program p = describe(f);
+            if (const QString chosen = moved.value(k); !chosen.isEmpty() && !group(chosen).id.isEmpty()) {
+                p.group = chosen;
+                p.technical = chosen == QLatin1String(TechnicalGroup);
+            }
+            all.insert(k, p);
         }
     }
     for (auto it = m_folds.cbegin(); it != m_folds.cend(); ++it) {

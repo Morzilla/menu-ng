@@ -27,6 +27,13 @@ Item {
         list.glideTo(lines.rowOfGroup(group), glides);
     }
 
+    // After a program has been moved: its group may be gone
+    function checkGroup() {
+        if (engine.programs.lines.rowOfGroup(jumped) < 0) {
+            jumped = "";
+        }
+    }
+
     RowLayout {
         id: title
         y: Look.px(10)

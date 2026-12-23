@@ -65,8 +65,9 @@ private Q_SLOTS:
                 QVERIFY(!group.toObject().value(key).toString().isEmpty());
             }
             QVERIFY(tints.contains(group.toObject().value("tint"_L1).toString()));
+            QVERIFY(QFile::exists(QStringLiteral(TABLE).section(u'/', 0, -2) + "/icons/ngmenu-"_L1 + group.toObject().value("icon"_L1).toString().section(u':', 1) + ".svg"_L1));
         }
-        QCOMPARE(groups.size(), 9);
+        QCOMPARE(groups.size(), 12);
         QVERIFY(groups.contains(QLatin1String(Ng::TechnicalGroup)));
 
         QSet<QString> ids;
@@ -114,17 +115,40 @@ private Q_SLOTS:
             QTest::newRow(tag) << categories << QString::fromLatin1(group);
         };
         row("browser", {u"Network"_s, u"WebBrowser"_s}, "internet");
-        row("mail, which says Office too", {u"Office"_s, u"Network"_s, u"Email"_s}, "internet");
+        row("browser with mail", {u"Network"_s, u"Email"_s, u"WebBrowser"_s}, "internet");
+        row("mail, which says Office too", {u"Office"_s, u"Network"_s, u"Email"_s}, "posta");
+        row("messages", {u"Network"_s, u"InstantMessaging"_s}, "posta");
+        row("chat", {u"Network"_s, u"Chat"_s}, "posta");
+        row("meetings", {u"AudioVideo"_s, u"Network"_s, u"VideoConference"_s}, "posta");
+        row("downloads", {u"Network"_s, u"FileTransfer"_s, u"P2P"_s}, "internet");
+        row("vpn", {u"Network"_s, u"Utility"_s}, "internet");
+        row("another computer", {u"Network"_s, u"RemoteAccess"_s, u"System"_s}, "telefono");
+        row("file manager", {u"System"_s, u"FileTools"_s, u"FileManager"_s}, "file");
+        row("disks", {u"System"_s, u"Filesystem"_s, u"Settings"_s}, "file");
+        row("archives", {u"Utility"_s, u"Archiving"_s, u"Compression"_s}, "file");
+        row("discs", {u"AudioVideo"_s, u"DiscBurning"_s}, "file");
+        row("calculator", {u"Utility"_s, u"Calculator"_s, u"Science"_s}, "accessori");
+        row("learning", {u"Education"_s, u"Science"_s}, "accessori");
+        row("text", {u"Utility"_s, u"TextEditor"_s}, "documenti");
+        row("translations", {u"Development"_s, u"Office"_s, u"Translation"_s}, "sviluppo");
         row("image viewer", {u"Graphics"_s, u"Viewer"_s}, "foto");
         row("music", {u"AudioVideo"_s, u"Audio"_s}, "video");
         row("code", {u"Development"_s, u"IDE"_s}, "sviluppo");
         row("game", {u"Game"_s, u"Development"_s}, "giochi");
         row("office", {u"Office"_s}, "documenti");
         row("settings", {u"Settings"_s, u"System"_s}, "sistema");
-        row("tool", {u"Utility"_s}, "strumenti");
-        row("terminal", {u"System"_s, u"TerminalEmulator"_s}, "strumenti");
-        row("nothing", {}, "strumenti");
+        row("tool", {u"Utility"_s}, "accessori");
+        row("terminal", {u"System"_s, u"TerminalEmulator"_s}, "sistema");
+        row("nothing", {}, "accessori");
+        row("system tool", {u"System"_s, u"Utility"_s}, "sistema");
+        row("manual", {u"Utility"_s, u"Documentation"_s}, "accessori");
+        row("PDF editor", {u"Office"_s, u"Graphics"_s}, "documenti");
+        row("PDF viewer", {u"Office"_s, u"Viewer"_s, u"Graphics"_s, u"2DGraphics"_s, u"VectorGraphics"_s}, "documenti");
+        row("drawing, which says Office too", {u"Graphics"_s, u"VectorGraphics"_s, u"Office"_s}, "foto");
+        row("photos, which say Office too", {u"Graphics"_s, u"Photography"_s, u"Office"_s, u"Viewer"_s}, "foto");
         row("debugger", {u"Development"_s, u"Debugger"_s}, Ng::TechnicalGroup);
+        row("editor that debugs", {u"Development"_s, u"IDE"_s, u"Debugger"_s, u"Education"_s}, "sviluppo");
+        row("emulator that debugs", {u"Game"_s, u"Emulator"_s, u"Debugger"_s}, "giochi");
     }
     void unknownPrograms()
     {
@@ -194,6 +218,64 @@ private Q_SLOTS:
             names << p.name;
         }
         QCOMPARE(names, QStringList({u"alfa"_s, u"Beta"_s, u"zeta"_s, u"Debug"_s}));
+    }
+
+    // What the user has been shown and has agreed to
+    void whereThingsAre()
+    {
+        const QList<std::pair<QString, QStringList>> agreed{
+            {u"internet"_s, {u"brave-browser"_s, u"org.mozilla.firefox"_s, u"org.kde.akregator"_s, u"org.qbittorrent.qBittorrent"_s}},
+            {u"posta"_s, {u"org.kde.kmail2"_s, u"org.kde.kontact"_s, u"org.kde.kaddressbook"_s, u"org.telegram.desktop"_s, u"com.slack.Slack"_s, u"com.github.IsmaelMartinez.teams_for_linux"_s, u"org.kde.neochat"_s}},
+            {u"documenti"_s, {u"libreoffice-writer"_s, u"libreoffice-calc"_s, u"ai.storyteller.gridcraft"_s, u"org.kde.okular"_s, u"org.kde.korganizer"_s, u"org.kde.kwrite"_s, u"org.kde.skanpage"_s}},
+            {u"foto"_s, {u"org.kde.gwenview"_s, u"org.kde.kolourpaint"_s, u"org.kde.kamoso"_s, u"org.kde.spectacle"_s}},
+            {u"video"_s, {u"org.kde.elisa"_s, u"vlc"_s, u"org.kde.dragonplayer"_s}},
+            {u"giochi"_s, {u"org.kde.kmahjongg"_s, u"org.kde.kmines"_s, u"org.kde.kpat"_s}},
+            {u"file"_s, {u"dolphin-ng"_s, u"org.kde.ark"_s, u"org.kde.kfind"_s, u"org.kde.filelight"_s, u"org.kde.partitionmanager"_s, u"org.fedoraproject.MediaWriter"_s}},
+            {u"telefono"_s, {u"org.kde.kdeconnect.app"_s, u"org.kde.kdeconnect.sms"_s, u"org.kde.krdc"_s, u"org.kde.krfb"_s}},
+            {u"accessori"_s, {u"org.kde.kcalc"_s, u"org.kde.plasma.emojier"_s, u"org.kde.kcharselect"_s, u"org.kde.qrca"_s, u"org.kde.kwalletmanager"_s, u"org.kde.kmouth"_s}},
+            {u"sviluppo"_s, {u"com.microsoft.VSCode"_s, u"qt6-designer"_s, u"qt6-linguist"_s}},
+            {u"sistema"_s, {u"org.ng.settings"_s, u"org.ng.systemmonitor"_s, u"org.kde.discover"_s, u"org.kde.konsole"_s, u"firewall-config"_s, u"org.kde.kinfocenter"_s, u"org.kde.khelpcenter"_s}},
+            {u"tecnici"_s, {u"org.kde.kjournaldbrowser"_s, u"org.kde.headerthemeeditor"_s, u"org.kde.akonadiimportwizard"_s}},
+        };
+        QStringList order;
+        for (const auto &[group, ids] : agreed) {
+            order << group;
+            for (const QString &id : ids) {
+                const Ng::Program p = m_it.describe(facts(id + ".desktop"_L1, id));
+                QVERIFY2(p.group == group, qPrintable(id + u' ' + p.group));
+                QCOMPARE(p.technical, group == "tecnici"_L1);
+            }
+        }
+        QStringList own;
+        for (const Ng::Group &group : m_it.groups()) {
+            own << group.id;
+        }
+        QCOMPARE(own, order);
+    }
+
+    void movedByTheUser()
+    {
+        const QList<Ng::Facts> some{facts(u"org.kde.Kate.desktop"_s, u"Kate"_s), facts(u"dolphin-ng.desktop"_s, u"Dolphin NG"_s), facts(u"org.kde.dolphin.desktop"_s, u"Dolphin"_s),
+                                    facts(u"org.kde.kjournaldbrowser.desktop"_s, u"Journal"_s)};
+        const auto list = m_it.arrange(some,
+                                       {{u"org.kde.kate"_s, u"tecnici"_s},
+                                        {u"dolphin-ng"_s, u"internet"_s},
+                                        {u"org.kde.dolphin"_s, u"giochi"_s},
+                                        {u"org.kde.kjournaldbrowser"_s, u"sistema"_s},
+                                        {u"not.installed"_s, u"foto"_s}});
+        QCOMPARE(list.size(), 4);
+        const Ng::Program *kate = find(list, u"org.kde.Kate.desktop"_s);
+        QCOMPARE(kate->group, u"tecnici"_s);
+        QCOMPARE(kate->usual, u"sviluppo"_s);
+        QVERIFY(kate->technical);
+        QVERIFY(!find(list, u"org.kde.kjournaldbrowser.desktop"_s)->technical);
+        // the original goes with its NG version, wherever it had been put when it was alone
+        QCOMPARE(list.at(0).id, u"dolphin-ng.desktop"_s);
+        QCOMPARE(list.at(1).id, u"org.kde.dolphin.desktop"_s);
+        QCOMPARE(list.at(1).group, u"internet"_s);
+
+        // a group of another version of the table
+        QCOMPARE(m_it.arrange(some, {{u"org.kde.kate"_s, u"strumenti"_s}, {u"dolphin-ng"_s, {}}}), m_it.arrange(some));
     }
 
     void newPrograms()

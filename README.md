@@ -9,6 +9,10 @@ plain description, and one search for programs, files, folders and settings. It 
 
 It knows Dolphin NG and Settings NG and uses them where they are installed; without them it opens KDE's own.
 
+Inside each group the programs used most in these days come first, or all of them go by name (in the widget's settings).
+A program that belongs elsewhere is moved with "Move to…" in its menu; the menu remembers it in
+`~/.local/state/ngmenustaterc`, also after an update or when the program is installed again.
+
 ## Building
 
 Needs Qt 6.8, KDE Frameworks 6.33 and Plasma 6 (development files). AppStreamQt is optional: with it a program can be

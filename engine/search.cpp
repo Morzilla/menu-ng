@@ -405,7 +405,7 @@ void SearchModel::take(int source, const QList<KRunner::QueryMatch> &found)
                 }
                 f.tint = Ng::ProgramTable::self().group(u"internet"_s).tint;
             } else if (!f.tint.isValid()) {
-                f.tint = Ng::ProgramTable::self().group(f.kind == "answers"_L1 ? u"strumenti"_s : u"sistema"_s).tint;
+                f.tint = Ng::ProgramTable::self().group(f.kind == "answers"_L1 ? u"accessori"_s : u"sistema"_s).tint;
             }
             ++it;
         }

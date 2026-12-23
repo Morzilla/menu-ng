@@ -128,11 +128,12 @@ FocusScope {
         focusFirst(card);
     }
 
-    function focusFirst(card: Item) {
+    function focusFirst(card: Item, wanted = null) {
         // (lines just made have no place yet)
         card.arrange();
-        const first = card.first ?? Navigator.inOrder(card.area)[0];
+        const first = wanted ?? card.first ?? Navigator.inOrder(card.area)[0];
         if (first) {
+            card.reveal(first);
             first.forceActiveFocus(Qt.PopupFocusReason);
         } else {
             card.forceActiveFocus(Qt.PopupFocusReason);
@@ -230,6 +231,29 @@ FocusScope {
         }
     }
 
+    // The program goes to another group, and one stays where one was: the next one takes its place under the hand
+    function moveInMenu(id: string) {
+        const list = shownList();
+        const key = engine.programMenu.program;
+        const wasOn = list !== null && before?.key === key;
+        const other = list?.lines.beside(key) ?? "";
+        const change = () => engine.programMenu.run(id);
+        if (list && !searching) {
+            list.changeAround(key, change);
+        } else {
+            change();
+        }
+        closePop(!wasOn);
+        if (list && other.length > 0 && !searching) {
+            if (wasOn) {
+                list.go(other);
+            } else if (list.currentKey === key) {
+                list.currentKey = other;
+            }
+        }
+        programsLoader.item?.checkGroup();
+    }
+
     function togglePower() {
         if (powerOpen) {
             closePop();
@@ -309,6 +333,13 @@ FocusScope {
             return;
         }
         if (pop) {
+            if (dx > 0 && from.opensMore) {
+                from.click();
+                return;
+            }
+            if (dx < 0 && pop.stepBack?.()) {
+                return;
+            }
             const next = Navigator.nearest(own, pop.area, dx, dy);
             if (next) {
                 focusOn(next);
@@ -370,7 +401,9 @@ FocusScope {
 
     function back() {
         if (pop) {
-            closePop();
+            if (!pop.stepBack?.()) {
+                closePop();
+            }
         } else if (searching) {
             field.text = "";
             field.take();
@@ -417,6 +450,13 @@ FocusScope {
         case Qt.Key_End:
         case Qt.Key_PageUp:
         case Qt.Key_PageDown: {
+            if (pop && (event.key === Qt.Key_Home || event.key === Qt.Key_End)) {
+                const all = Navigator.inOrder(pop.area);
+                if (all.length > 0) {
+                    focusOn(all[event.key === Qt.Key_Home ? 0 : all.length - 1]);
+                }
+                return;
+            }
             const list = pop || (inField && searching && (event.key === Qt.Key_Home || event.key === Qt.Key_End)) ? null : shownList();
             event.accepted = list?.jump(event) ?? false;
             return;
@@ -521,6 +561,7 @@ FocusScope {
     onViewChanged: {
         waitForFiles.stop();
         if (view === "all") {
+            engine.programs.hold();
             // (what is not made yet, now)
             programsLoader.asynchronous = false;
             programsLoader.active = true;
@@ -705,7 +746,10 @@ FocusScope {
         visible: root.pop !== null
         acceptedButtons: Qt.AllButtons
         hoverEnabled: true
-        onPressed: root.closePop()
+        // (a card that has just turned over may have left the pointer outside)
+        onPressed: if (!root.pop?.settling) {
+            root.closePop();
+        }
         onWheel: wheel => wheel.accepted = true
     }
 

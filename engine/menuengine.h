@@ -95,6 +95,7 @@ Q_SIGNALS:
 private:
     void prepare();
     void refresh();
+    QHash<QString, double> scoresOf(const QList<Usage::Used> &used) const;
     /** In the menu while it is open, as a notification once it has closed. */
     void tell(const QString &message);
 

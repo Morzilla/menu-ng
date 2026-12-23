@@ -46,6 +46,8 @@ class LinesModel : public QAbstractListModel
     QML_ELEMENT
     QML_UNCREATABLE("Of the engine")
     Q_PROPERTY(int count READ count NOTIFY countChanged)
+    /** Another one each time the lines change: for what asks rowOfGroup() and the like. */
+    Q_PROPERTY(int version READ version NOTIFY linesChanged)
 
 public:
     enum Roles {
@@ -64,6 +66,7 @@ public:
     QVariant data(const QModelIndex &index, int role) const override;
     QHash<int, QByteArray> roleNames() const override;
     int count() const;
+    int version() const;
 
     /** Only the lines that differ are told, so that the view keeps its place. */
     void setLines(const QList<Ng::Line> &lines);
@@ -73,6 +76,8 @@ public:
     Q_INVOKABLE QString step(const QString &key, int dx, int dy) const;
     Q_INVOKABLE QString firstKey() const;
     Q_INVOKABLE QString lastKey() const;
+    /** The program after this one in its group, or the one before: where to go when it leaves. Else the next of all. */
+    Q_INVOKABLE QString beside(const QString &key) const;
     Q_INVOKABLE bool contains(const QString &key) const;
     Q_INVOKABLE int rowOf(const QString &key) const;
     Q_INVOKABLE int rowOfGroup(const QString &group) const;
@@ -84,7 +89,11 @@ public:
 
 Q_SIGNALS:
     void countChanged();
+    void linesChanged();
 
 private:
+    void replace(qsizetype at, qsizetype size, const QList<Ng::Line> &lines);
+
     QList<Ng::Line> m_lines;
+    int m_version = 0;
 };

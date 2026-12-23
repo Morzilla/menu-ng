@@ -142,6 +142,10 @@ QVariantList ProgramMenu::management() const
             list.append(entry(u"panel"_s, Ng::t("Add to the panel", "Aggiungi al pannello"), u"list-add"_s));
         }
     }
+    // (one that is folded goes where its NG version goes)
+    if (const Ng::Program *p = m_store->find(m_program); p && p->parent.isEmpty()) {
+        list.append(entry(u"move"_s, Ng::t("Move to…", "Sposta in…"), u"ng:move"_s));
+    }
     // (a desktop locked by who manages the computer: nothing to edit or remove)
     const bool locked = m_applet && m_applet->immutability() == Plasma::Types::SystemImmutable;
     if (!locked && KService::serviceByStorageId(u"org.kde.kmenuedit.desktop"_s)) {
@@ -153,6 +157,29 @@ QVariantList ProgramMenu::management() const
     }
 #endif
     return list;
+}
+
+QVariantList ProgramMenu::groups() const
+{
+    QVariantList list;
+    const Ng::Program *p = m_program.isEmpty() ? nullptr : m_store->find(m_program);
+    if (!p) {
+        return list;
+    }
+    const QList<Ng::Group> all = Ng::ProgramTable::self().groups();
+    for (const Ng::Group &group : all) {
+        QVariantMap line = entry(u"move:"_s + group.id, group.title, group.icon);
+        line.insert(u"tint"_s, group.tint);
+        line.insert(u"here"_s, group.id == p->group);
+        list.append(line);
+    }
+    return list;
+}
+
+bool ProgramMenu::moved() const
+{
+    const Ng::Program *p = m_program.isEmpty() ? nullptr : m_store->find(m_program);
+    return p && p->parent.isEmpty() && p->group != p->usual;
 }
 
 bool ProgramMenu::run(const QString &id)
@@ -189,6 +216,10 @@ bool ProgramMenu::run(const QString &id)
             }
             Q_EMIT changed();
         }
+        return false;
+    }
+    if (id.startsWith("move:"_L1) || id == "moveBack"_L1) {
+        m_store->move(m_program, id == "moveBack"_L1 ? QString() : id.mid(5));
         return false;
     }
     if (id == "edit"_L1) {

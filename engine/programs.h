@@ -46,14 +46,29 @@ public:
     void setOpened(const QString &id);
     QDate newSince(const QString &id) const;
 
+    /** Puts a program in a group for good, whatever the table says; empty: back to its usual one. */
+    void move(const QString &id, const QString &group);
+    /** The programs used in these days, by group and the most used first. */
+    const QStringList &order() const;
+    /** How much each program is used now, faded; nothing when no history is kept. */
+    void setUse(const QHash<QString, double> &scores);
+
 Q_SIGNALS:
     void changed();
+    void orderChanged();
 
 private:
     ProgramStore();
     void load();
+    void arrange();
+    void settle();
 
+    QList<Ng::Facts> m_facts;
     QList<Ng::Program> m_programs;
+    QHash<QString, QString> m_moved; // key -> group
+    QStringList m_order;
+    QHash<QString, double> m_scores;
+    bool m_asked = false; // the scores are known
     QHash<QString, int> m_byKey;
     Ng::NewPrograms m_new;
     QDate m_day; // of the last reading
@@ -111,6 +126,8 @@ class ProgramsPage : public QObject
     Q_PROPERTY(GroupsModel *groups READ groups CONSTANT)
     Q_PROPERTY(int total READ total NOTIFY changed)
     Q_PROPERTY(int columns READ columns WRITE setColumns NOTIFY columnsChanged)
+    /** The most used programs first in their group; else by name. */
+    Q_PROPERTY(bool mostUsedFirst READ mostUsedFirst WRITE setMostUsedFirst NOTIFY mostUsedFirstChanged)
     Q_PROPERTY(bool technicalOpen READ technicalOpen WRITE setTechnicalOpen NOTIFY technicalOpenChanged)
 
 public:
@@ -122,6 +139,8 @@ public:
     int total() const;
     int columns() const;
     void setColumns(int columns);
+    bool mostUsedFirst() const;
+    void setMostUsedFirst(bool first);
     bool technicalOpen() const;
     void setTechnicalOpen(bool open);
 
@@ -132,6 +151,9 @@ public:
     Q_INVOKABLE void toggleChildren(const QString &id);
     /** Everything closed again, as when the menu opens. */
     Q_INVOKABLE void collapse();
+    /** The page is being looked at: from here to the next opening the order stays as it is. */
+    Q_INVOKABLE void hold();
+    bool isHeld() const;
 
     /** Reads the programs if that has not been done yet. */
     void ensure();
@@ -139,6 +161,7 @@ public:
 Q_SIGNALS:
     void changed();
     void columnsChanged();
+    void mostUsedFirstChanged();
     void technicalOpenChanged();
 
 private:
@@ -150,6 +173,8 @@ private:
     QStringList m_open;
     int m_total = 0;
     int m_columns = 2;
+    bool m_mostUsedFirst = true;
+    bool m_held = false;
     bool m_technicalOpen = false;
     bool m_wanted = false;
 };

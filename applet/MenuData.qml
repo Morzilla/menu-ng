@@ -25,6 +25,12 @@ Item {
         recentFilesAllowed: Plasmoid.configuration.showFiles
     }
 
+    Binding {
+        target: menuEngine.programs
+        property: "mostUsedFirst"
+        value: Plasmoid.configuration.mostUsedFirst
+    }
+
     // (inside an item on purpose: without a parent this model crashes)
     Kicker.KAStatsFavoritesModel {
         id: kickerFavorites

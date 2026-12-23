@@ -16,12 +16,13 @@ Item {
     required property MenuEngine engine
 
     Scroller {
+        id: scroller
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: parent.top
         anchors.topMargin: Look.px(14)
         anchors.bottom: parent.bottom
-        quiet: true
+        // (its bar stays in sight while there is more to come to: a list of twelve looks whole when it ends at eight)
         barOffset: Look.px(2)
 
         Entry {
@@ -43,6 +44,10 @@ Item {
         }
     }
 
+    HoverHandler {
+        id: over
+    }
+
     component Entry: Item {
         id: entry
 
@@ -55,6 +60,10 @@ Item {
         property int spaceOver: 0
         property int spaceUnder: 0
         readonly property bool here: index.page.group === group
+        // (when they do not all fit, the one the list has come to is brought in sight; not under the pointer)
+        onHereChanged: if (here && scroller.overflows && !over.hovered) {
+            scroller.reveal(entry);
+        }
 
         width: parent?.width ?? 0
         height: button.y + button.height + Look.px(1 + spaceUnder)
@@ -63,11 +72,12 @@ Item {
             id: button
             y: Look.px(entry.spaceOver)
             width: parent.width
-            height: Look.px(38)
+            height: Look.px(37)
             corner: Look.px(13)
             text: entry.title
             held: entry.here
             lined: false
+            hint: title.truncated ? entry.title : ""
             Accessible.description: entry.total > 0 ? Look.programs(entry.total) : ""
             onClicked: index.page.goToGroup(entry.group)
 
@@ -82,12 +92,14 @@ Item {
                     tint: entry.tint
                 }
                 Label {
+                    id: title
                     Layout.fillWidth: true
+                    Layout.rightMargin: -Look.px(5)
                     text: entry.title
                     font.weight: entry.here ? Font.DemiBold : Font.Normal
                 }
                 Label {
-                    Layout.rightMargin: Look.px(9)
+                    Layout.rightMargin: Look.px(7)
                     visible: entry.total > 0
                     small: true
                     color: entry.here || button.selected ? Look.ink : Look.soft

@@ -36,8 +36,12 @@ class ProgramMenu : public QObject
     Q_PROPERTY(RecentFilesModel *files READ files CONSTANT)
     /** What the program itself offers: [{id, text, icon}]. */
     Q_PROPERTY(QVariantList actions READ actions NOTIFY changed)
-    /** Pin, panel, edit, uninstall: [{id, text, icon}]. */
+    /** Pin, panel, move ("move", which opens the list of the groups), edit, uninstall: [{id, text, icon}]. */
     Q_PROPERTY(QVariantList management READ management NOTIFY changed)
+    /** Where it can be moved: [{id ("move:…"), text, icon, tint, here}]. */
+    Q_PROPERTY(QVariantList groups READ groups NOTIFY changed)
+    /** Somebody has moved it out of its usual group. */
+    Q_PROPERTY(bool moved READ moved NOTIFY changed)
 
 public:
     ProgramMenu(std::shared_ptr<ProgramStore> store, PinnedModel *pinned, QObject *parent);
@@ -50,8 +54,10 @@ public:
     RecentFilesModel *files();
     QVariantList actions() const;
     QVariantList management() const;
+    QVariantList groups() const;
+    bool moved() const;
 
-    /** The id of one of `actions` or `management`. True when the menu is to be closed. */
+    /** The id of one of `actions`, `management` or `groups`, or "moveBack". True when the menu is to be closed. */
     Q_INVOKABLE bool run(const QString &id);
 
 Q_SIGNALS:

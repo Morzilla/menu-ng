@@ -31,7 +31,7 @@ private:
     QList<Ng::Program> programs() const
     {
         return m_table.arrange({facts("w1.desktop", "W1", "WebBrowser"), facts("w2.desktop", "W2", "WebBrowser"), facts("w3.desktop", "W3", "WebBrowser"),
-                                facts("dolphin-ng.desktop", "Dolphin NG", "System"), facts("org.kde.dolphin.desktop", "Dolphin", "System"), facts("d.desktop", "D", "Debugger")});
+                                facts("dolphin-ng.desktop", "Dolphin NG", ""), facts("org.kde.dolphin.desktop", "Dolphin", ""), facts("d.desktop", "D", "Debugger")});
     }
     QList<Ng::Line> lines(const QStringList &open = {}, bool technical = false, int columns = 2) const
     {
@@ -58,7 +58,7 @@ private Q_SLOTS:
     {
         const auto all = lines();
         QCOMPARE(kinds(all), QStringList({u"header"_s, u"row"_s, u"row"_s, u"header"_s, u"row"_s, u"technical"_s}));
-        QCOMPARE(all.at(0).title, u"Internet e messaggi"_s);
+        QCOMPARE(all.at(0).title, u"Internet"_s);
         QCOMPARE(all.at(0).count, 3);
         QCOMPARE(all.at(3).count, 1); // the KDE original is not counted
         QCOMPARE(all.at(5).count, 1);
@@ -135,15 +135,69 @@ private Q_SLOTS:
         QCOMPARE(reset.count(), 0);
     }
 
+    // One program goes from the first group to the last: the lines in between are not told again
+    void aMoveTouchesTwoGroups()
+    {
+        const QList<Ng::Facts> some{facts("a1.desktop", "A1", "WebBrowser"), facts("a2.desktop", "A2", "WebBrowser"), facts("a3.desktop", "A3", "WebBrowser"),
+                                    facts("g1.desktop", "G1", "Graphics"), facts("g2.desktop", "G2", "Graphics"), facts("v1.desktop", "V1", "Audio"), facts("s1.desktop", "S1", "System")};
+        const auto linesWith = [&](const QHash<QString, QString> &moved) {
+            return Ng::programLines(m_table.arrange(some, moved), m_table.groups(), 2, {}, false);
+        };
+        LinesModel model;
+        QAbstractItemModelTester tester(&model, QAbstractItemModelTester::FailureReportingMode::QtTest);
+        model.setLines(linesWith({}));
+        QSignalSpy inserted(&model, &QAbstractItemModel::rowsInserted);
+        QSignalSpy changed(&model, &QAbstractItemModel::dataChanged);
+        QSignalSpy removed(&model, &QAbstractItemModel::rowsRemoved);
+
+        model.setLines(linesWith({{u"a3"_s, u"sistema"_s}}));
+        QCOMPARE(model.lines(), linesWith({{u"a3"_s, u"sistema"_s}}));
+        QCOMPARE(inserted.count(), 0);
+        QCOMPARE(removed.count(), 1);
+        QCOMPARE(changed.count(), 2); // the two titles with their numbers, and the row it is in now
+        for (const auto &told : std::as_const(changed)) {
+            const QString group = model.groupAt(told.at(0).toModelIndex().row());
+            QVERIFY(group == "internet"_L1 || group == "sistema"_L1);
+        }
+
+        // a group that comes, one that goes, and everything at once
+        model.setLines(linesWith({{u"v1"_s, u"giochi"_s}}));
+        QCOMPARE(model.lines(), linesWith({{u"v1"_s, u"giochi"_s}}));
+        model.setLines(linesWith({{u"a1"_s, u"tecnici"_s}, {u"a2"_s, u"tecnici"_s}, {u"a3"_s, u"tecnici"_s}, {u"s1"_s, u"posta"_s}}));
+        model.setLines(linesWith({}));
+        QCOMPARE(model.lines(), linesWith({}));
+
+        // groups in another order, as the search does
+        QList<Ng::Line> turned = model.lines();
+        std::ranges::reverse(turned);
+        model.setLines(turned);
+        QCOMPARE(model.lines(), turned);
+    }
+
+    void whereToGoWhenItLeaves()
+    {
+        LinesModel model;
+        model.setLines(lines({u"dolphin-ng.desktop"_s}, true));
+        QCOMPARE(model.beside(u"w1.desktop"_s), u"w2.desktop"_s);
+        QCOMPARE(model.beside(u"w2.desktop"_s), u"w3.desktop"_s);
+        QCOMPARE(model.beside(u"w3.desktop"_s), u"w2.desktop"_s);
+
+        // alone in its group: the group after it, not its own folded original; at the end, the one before
+        QCOMPARE(model.beside(u"dolphin-ng.desktop"_s), u"technical"_s);
+        const QString last = model.lastKey();
+        QCOMPARE(model.beside(last), u"org.kde.dolphin.desktop"_s);
+        QCOMPARE(model.beside(u"none"_s), u"w1.desktop"_s);
+    }
+
     void where()
     {
         LinesModel model;
         model.setLines(lines());
-        QCOMPARE(model.rowOfGroup(u"sistema"_s), 3);
+        QCOMPARE(model.rowOfGroup(u"file"_s), 3);
         QCOMPARE(model.rowOfGroup(u"giochi"_s), -1);
         QCOMPARE(model.groupAt(2), u"internet"_s);
         QCOMPARE(model.groupAt(99), QString());
-        QCOMPARE(model.firstKeyOf(u"sistema"_s), u"dolphin-ng.desktop"_s);
+        QCOMPARE(model.firstKeyOf(u"file"_s), u"dolphin-ng.desktop"_s);
         QCOMPARE(model.cell(u"w2.desktop"_s).value(u"name"_s).toString(), u"W2"_s);
         QVERIFY(model.cell(u"none"_s).isEmpty());
         QCOMPARE(model.firstKey(), u"w1.desktop"_s);

@@ -18,7 +18,6 @@ Item {
     property alias bar: slim
     readonly property real contentHeight: column.height
     readonly property bool overflows: flick.contentHeight > flick.height + 1
-    property bool quiet: false
     property real barOffset: Look.px(3)
     // Away from a round corner of the window
     property real barInset: 0
@@ -51,7 +50,6 @@ Item {
         T.ScrollBar.vertical: SlimBar {
             id: slim
             parent: scroller
-            quiet: scroller.quiet
             x: scroller.width + scroller.barOffset
             y: scroller.barInset
             height: scroller.height - 2 * scroller.barInset
