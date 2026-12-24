@@ -17,7 +17,7 @@ FocusScope {
     default property alias content: column.data
     property bool open: false
     property string title
-    property real padding: Look.px(7)
+    property real padding: Look.px(8)
     readonly property alias area: scroller
 
     // Where the keyboard starts, when it is not on the first line
@@ -77,9 +77,9 @@ FocusScope {
     Rectangle {
         id: ground
         anchors.fill: parent
-        radius: Look.px(20)
+        radius: Look.px(24)
         border.width: 1
-        border.color: Look.popEdge
+        border.color: Look.rim
         gradient: Gradient {
             GradientStop {
                 position: 0
@@ -90,6 +90,7 @@ FocusScope {
                 color: Look.popSecond
             }
         }
+        Shine {}
     }
     // (what is pressed here is not pressed in the page below)
     MouseArea {

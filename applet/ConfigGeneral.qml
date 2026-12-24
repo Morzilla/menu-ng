@@ -29,76 +29,169 @@ KCM.SimpleKCM {
     property bool cfg_favoritesPortedToKAstats
     property bool cfg_favoritesPortedToKAstatsDefault
 
-    Kirigami.FormLayout {
-        RowLayout {
-            Kirigami.FormData.label: Words.t("Icon:", "Icona:")
-            spacing: Kirigami.Units.smallSpacing
+    readonly property bool dark: Look.light(Kirigami.Theme.textColor) > Look.light(Kirigami.Theme.backgroundColor)
 
-            QQC2.Button {
-                id: pick
-                icon.name: root.cfg_icon
-                icon.width: Kirigami.Units.iconSizes.medium
-                icon.height: Kirigami.Units.iconSizes.medium
-                text: Words.t("Choose…", "Scegli…")
-                Accessible.description: Words.t("The icon in the panel, now %1", "L'icona nel pannello, ora %1").arg(root.cfg_icon)
-                onClicked: iconDialog.open()
+    // Trays of glass as in the menu: what belongs together lies on one, with its control on the right
+    component Tray: Rectangle {
+        default property alias content: column.data
+        Layout.fillWidth: true
+        implicitHeight: column.implicitHeight
+        radius: Kirigami.Units.gridUnit
+        color: root.dark ? Qt.alpha(Kirigami.Theme.textColor, 0.06) : Qt.rgba(1, 1, 1, 0.5)
+        border.width: 1
+        border.color: Qt.alpha(Kirigami.Theme.textColor, root.dark ? 0.14 : 0.1)
 
-                KIconThemes.IconDialog {
-                    id: iconDialog
-                    onAccepted: if (iconName) {
-                        root.cfg_icon = iconName;
+        ColumnLayout {
+            id: column
+            width: parent.width
+            spacing: 0
+        }
+    }
+
+    component Line: Rectangle {
+        Layout.fillWidth: true
+        Layout.leftMargin: Kirigami.Units.gridUnit
+        Layout.rightMargin: Kirigami.Units.gridUnit
+        implicitHeight: 1
+        color: Qt.alpha(Kirigami.Theme.textColor, 0.1)
+    }
+
+    component Row: RowLayout {
+        id: row
+        property string title
+        property string note
+        Layout.fillWidth: true
+        Layout.margins: Kirigami.Units.gridUnit * 0.8
+        Layout.leftMargin: Kirigami.Units.gridUnit
+        Layout.rightMargin: Kirigami.Units.gridUnit
+        spacing: Kirigami.Units.largeSpacing
+
+        ColumnLayout {
+            Layout.fillWidth: true
+            spacing: 2
+            QQC2.Label {
+                Layout.fillWidth: true
+                text: row.title
+                font.weight: Font.DemiBold
+                wrapMode: Text.Wrap
+            }
+            QQC2.Label {
+                Layout.fillWidth: true
+                visible: text.length > 0
+                text: row.note
+                font: Kirigami.Theme.smallFont
+                opacity: 0.85
+                wrapMode: Text.Wrap
+            }
+        }
+    }
+
+    ColumnLayout {
+        spacing: Kirigami.Units.largeSpacing * 1.5
+
+        Tray {
+            Row {
+                title: Words.t("Button in the panel", "Pulsante nel pannello")
+                note: root.cfg_icon === root.cfg_iconDefault ? Words.t("The menu's own drawing", "Il disegno del menu") : root.cfg_icon
+
+                QQC2.ToolButton {
+                    visible: root.cfg_icon !== root.cfg_iconDefault
+                    icon.name: "edit-undo"
+                    display: QQC2.AbstractButton.IconOnly
+                    text: Words.t("Back to the usual icon", "Torna all'icona di sempre")
+                    QQC2.ToolTip.text: text
+                    QQC2.ToolTip.visible: hovered
+                    QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
+                    onClicked: root.cfg_icon = root.cfg_iconDefault
+                }
+                Rectangle {
+                    implicitWidth: 44
+                    implicitHeight: 36
+                    radius: 12
+                    gradient: Gradient {
+                        orientation: Gradient.Horizontal
+                        GradientStop {
+                            position: 0
+                            color: Look.firstOf(Kirigami.Theme.highlightColor)
+                        }
+                        GradientStop {
+                            position: 1
+                            color: Look.secondOf(Kirigami.Theme.highlightColor)
+                        }
+                    }
+                    IconLook {
+                        id: look
+                        source: root.cfg_icon.startsWith("ng:") ? "" : root.cfg_icon
+                    }
+                    Kirigami.Icon {
+                        readonly property bool outline: root.cfg_icon.startsWith("ng:") || look.outline
+                        anchors.centerIn: parent
+                        width: outline ? 19 : 26
+                        height: width
+                        source: Look.drawing(root.cfg_icon)
+                        isMask: outline
+                        color: outline ? "white" : "transparent"
+                        roundToIconSize: false
+                    }
+                }
+                QQC2.Button {
+                    text: Words.t("Choose…", "Scegli…")
+                    Accessible.description: Words.t("The icon in the panel, now %1", "L'icona nel pannello, ora %1").arg(root.cfg_icon)
+                    onClicked: iconDialog.open()
+
+                    KIconThemes.IconDialog {
+                        id: iconDialog
+                        onAccepted: if (iconName) {
+                            root.cfg_icon = iconName;
+                        }
                     }
                 }
             }
-            QQC2.ToolButton {
-                visible: root.cfg_icon !== "start-here-kde-symbolic"
-                icon.name: "edit-undo"
-                display: QQC2.AbstractButton.IconOnly
-                text: Words.t("Back to the usual icon", "Torna all'icona di sempre")
-                QQC2.ToolTip.text: text
-                QQC2.ToolTip.visible: hovered
-                QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
-                onClicked: root.cfg_icon = "start-here-kde-symbolic"
+        }
+
+        Tray {
+            Row {
+                title: Words.t("Pinned programs side by side", "Programmi fissati per riga")
+                QQC2.SpinBox {
+                    id: columns
+                    from: 3
+                    to: 6
+                    Accessible.name: parent.title
+                }
+            }
+            Line {}
+            Row {
+                title: Words.t("Order of the programs", "Ordine dei programmi")
+                note: Words.t("In each group", "In ogni gruppo")
+                QQC2.ComboBox {
+                    model: [Words.t("Most used first", "Prima i più usati"), Words.t("Alphabetical", "Alfabetico")]
+                    currentIndex: root.cfg_mostUsedFirst ? 0 : 1
+                    Accessible.name: Words.t("Order of the programs in each group", "Ordine dei programmi in ogni gruppo")
+                    onActivated: index => root.cfg_mostUsedFirst = index === 0
+                }
             }
         }
 
-        QQC2.SpinBox {
-            id: columns
-            Kirigami.FormData.label: Words.t("Pinned programs side by side:", "Programmi fissati per riga:")
-            from: 3
-            to: 6
-        }
-
-        QQC2.ComboBox {
-            Kirigami.FormData.label: Words.t("Order of the programs:", "Ordine dei programmi:")
-            model: [Words.t("Most used first", "Prima i più usati"), Words.t("Alphabetical", "Alfabetico")]
-            currentIndex: root.cfg_mostUsedFirst ? 0 : 1
-            Accessible.name: Words.t("Order of the programs in each group", "Ordine dei programmi in ogni gruppo")
-            onActivated: index => root.cfg_mostUsedFirst = index === 0
-        }
-
-        Item {
-            Kirigami.FormData.isSection: true
-        }
-
-        QQC2.CheckBox {
-            id: files
-            Kirigami.FormData.label: Words.t("Privacy:", "Riservatezza:")
-            text: Words.t("Show the last files opened", "Mostra gli ultimi file aperti")
-        }
-        QQC2.Label {
-            Layout.fillWidth: true
-            Layout.maximumWidth: Kirigami.Units.gridUnit * 22
-            wrapMode: Text.Wrap
-            font: Kirigami.Theme.smallFont
-            color: Kirigami.Theme.textColor
-            opacity: 0.85
-            text: Words.t("Off, the menu does not even ask which files were opened: not on its first page, not in the menu of a program, not in the search.", "Se è spento, il menu non chiede nemmeno quali file sono stati aperti: né nella prima pagina, né nel menu di un programma, né nella ricerca.")
-        }
-        QQC2.Button {
-            icon.name: "view-history"
-            text: Words.t("What the system remembers…", "Cosa ricorda il sistema…")
-            onClicked: KCM.KCMLauncher.openSystemSettings("kcm_recentFiles")
+        Tray {
+            Row {
+                title: Words.t("Show the last files opened", "Mostra gli ultimi file aperti")
+                note: Words.t("Off, the menu does not even ask which files were opened: not on its first page, not in the menu of a program, not in the search.", "Se è spento, il menu non chiede nemmeno quali file sono stati aperti: né nella prima pagina, né nel menu di un programma, né nella ricerca.")
+                QQC2.Switch {
+                    id: files
+                    Accessible.name: parent.title
+                    Accessible.description: parent.note
+                }
+            }
+            Line {}
+            Row {
+                title: Words.t("What the system remembers", "Cosa ricorda il sistema")
+                note: Words.t("How long the history of the files is kept, for every program", "Per quanto si conserva la cronologia dei file, per tutti i programmi")
+                QQC2.Button {
+                    icon.name: "view-history"
+                    text: Words.t("Open…", "Apri…")
+                    onClicked: KCM.KCMLauncher.openSystemSettings("kcm_recentFiles")
+                }
+            }
         }
     }
 }

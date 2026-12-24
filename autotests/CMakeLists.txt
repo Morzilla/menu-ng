@@ -19,3 +19,5 @@ engine_test(linestest ${engine}/lines.cpp ${engine}/lines.h ${engine}/programtab
 engine_test(ordertest ${engine}/order.cpp ${engine}/programtable.cpp ${engine}/words.cpp)
 engine_test(windowshapetest ${engine}/windowshape.cpp ${engine}/windowshape.h)
 target_link_libraries(windowshapetest KF6::Svg)
+engine_test(glasstest ${engine}/glass.cpp ${engine}/glass.h)
+target_link_libraries(glasstest Qt6::Quick)

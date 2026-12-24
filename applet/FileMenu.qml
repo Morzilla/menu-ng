@@ -12,6 +12,7 @@ PopCard {
     id: card
 
     property string name
+    property string url
     property var openFile: null
     property var showFile: null
 

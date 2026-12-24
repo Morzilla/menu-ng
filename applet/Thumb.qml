@@ -25,6 +25,7 @@ Item {
     Rectangle {
         anchors.fill: parent
         visible: !picture.ready
+        opacity: 0.9
         radius: thumb.corner
         gradient: Gradient {
             GradientStop {
@@ -40,8 +41,9 @@ Item {
         Tile {
             // (the same drawing as in the file manager, without a tile of its own)
             anchors.centerIn: parent
-            anchors.verticalCenterOffset: -Look.px(thumb.small ? 5 : 7)
-            size: thumb.small ? 18 : 30
+            anchors.verticalCenterOffset: thumb.badge.length > 0 ? -Look.px(thumb.small ? 5 : 7) : 0
+            visible: picture.settled
+            size: thumb.small ? 18 : Math.min(44, thumb.height / Look.zoom * 0.52)
             glyph: size
             icon: picture.iconName
             bare: true
@@ -52,6 +54,13 @@ Item {
         id: picture
         anchors.fill: parent
         radius: thumb.corner
+    }
+    Rectangle {
+        anchors.fill: parent
+        radius: thumb.corner
+        color: "transparent"
+        border.width: 1
+        border.color: Qt.rgba(1, 1, 1, 0.22)
     }
 
     Rectangle {

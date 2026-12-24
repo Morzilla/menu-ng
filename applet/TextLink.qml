@@ -12,10 +12,11 @@ NavButton {
 
     property string symbol
     property string tailSymbol
+    property color ink: selected ? Look.ink : Look.accent
 
-    implicitHeight: Look.px(26)
+    implicitHeight: Look.px(28)
     implicitWidth: Math.ceil(row.implicitWidth) + leftPadding + rightPadding
-    corner: Look.px(13)
+    corner: Look.px(14)
     leftPadding: Look.px(8)
     rightPadding: Look.px(8)
 
@@ -27,22 +28,22 @@ NavButton {
             visible: link.symbol.length > 0
             symbol: link.symbol
             size: 15
-            color: link.selected ? Look.ink : Look.accent
+            color: link.ink
         }
         Label {
             Layout.fillWidth: true
             text: link.text
             font: link.font
-            color: link.selected ? Look.ink : Look.accent
+            color: link.ink
         }
         Glyph {
             visible: link.tailSymbol.length > 0
             symbol: link.tailSymbol
             size: 12
-            color: link.selected ? Look.ink : Look.accent
+            color: link.ink
         }
     }
 
     font.family: Look.family
-    font.pixelSize: Look.px(13)
+    font.pixelSize: Look.px(12.5)
 }

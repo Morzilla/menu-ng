@@ -15,7 +15,8 @@ PlasmoidItem {
 
     readonly property MenuEngine engine: menuData.engine
 
-    Plasmoid.icon: Plasmoid.configuration.icon
+    // (its own drawing is not in any icon theme: where Plasma shows the widget in a list, the usual one)
+    Plasmoid.icon: Plasmoid.configuration.icon.startsWith("ng:") ? "start-here-kde-symbolic" : Plasmoid.configuration.icon
     Plasmoid.status: expanded ? PlasmaCore.Types.AcceptingInputStatus : PlasmaCore.Types.PassiveStatus
     activationTogglesExpanded: true
     // (while something is dragged out the menu stays)
@@ -31,11 +32,15 @@ PlasmoidItem {
         active: root.expanded
     }
 
+    compactRepresentation: PanelButton {
+        plasmoidItem: root
+    }
+
     fullRepresentation: MenuPage {
         engine: root.engine
         // (the size of the mock-up, edges included; never larger than the screen)
-        Layout.preferredWidth: Math.min(Look.px(786) - edgeLeft - edgeRight, Screen.width - Look.px(40))
-        Layout.preferredHeight: Math.min(Look.px(602) - edgeTop - edgeBottom, Screen.height - Look.px(90))
+        Layout.preferredWidth: Math.min(Look.px(860) - edgeLeft - edgeRight, Screen.width - Look.px(40))
+        Layout.preferredHeight: Math.min(Look.px(634) - edgeTop - edgeBottom, Screen.height - Look.px(90))
         Layout.minimumWidth: Math.min(Look.px(620), Layout.preferredWidth)
         Layout.minimumHeight: Math.min(Look.px(440), Layout.preferredHeight)
         onCloseRequested: root.expanded = false

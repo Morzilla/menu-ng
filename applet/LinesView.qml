@@ -25,6 +25,7 @@ Item {
     property string currentKey
     // The title of the group at the top stays while its programs go by
     property bool sticky: false
+    readonly property real trayEdge: Look.px(7)
     readonly property bool navArea: true
     readonly property string topGroup: view.topGroup
     property alias view: view
@@ -222,27 +223,75 @@ Item {
             required property int total
             required property bool expanded
             required property var cells
+            required property bool last
+
+            // The rows under a title lie on one tray, drawn by the title: from its own foot to the last of them
+            readonly property bool onGlass: line === "row" || line === "child"
+            readonly property bool holds: line === "header" || line === "technical" && expanded
+            readonly property real foot: y + height
+            // Told by the last row, whenever it moves: a title that looked for it would do so again at every line that comes
+            property real trayFoot: 0
+            readonly property real trayHeight: holds && trayFoot > foot ? trayFoot - foot + root.trayEdge : 0
+
+            function tellTitle() {
+                for (let row = index - 1; last && row >= 0; --row) {
+                    const item = repeater.itemAt(row);
+                    if (!item || item.holds) {
+                        if (item) {
+                            item.trayFoot = foot;
+                        }
+                        return;
+                    }
+                }
+            }
+            function askLast() {
+                for (let row = index + 1; holds && row < repeater.count; ++row) {
+                    const item = repeater.itemAt(row);
+                    if (!item || item.last) {
+                        item?.tellTitle();
+                        return;
+                    }
+                }
+            }
+            onFootChanged: tellTitle()
+            onLastChanged: tellTitle()
+            onHoldsChanged: askLast()
+            Component.onCompleted: {
+                tellTitle();
+                askLast();
+            }
 
             width: rows.width
             height: {
                 switch (line) {
                 case "header":
-                    return Look.px(root.sticky ? (index === 0 ? 32 : 39) : 34);
+                    return Look.px(root.sticky ? 32 : 34) + root.trayEdge + Look.px(index === 0 ? 0 : 4);
                 case "child":
-                    return Look.px(41);
+                    return Look.px(41) + (last ? root.trayEdge : 0);
                 case "technical":
-                    return Look.px(64);
+                    return Look.px(70) + (expanded ? root.trayEdge : 0);
                 case "best":
-                    return Look.px(cells[0]?.kind === "answers" ? 88 : 69);
+                    return Look.px(cells[0]?.kind === "answers" ? 92 : 73);
                 case "inside":
                     // (at the foot of the page when there is room)
                     return Math.max(Look.px(48), view.height - y);
                 }
-                return Look.px(47);
+                return Look.px(47) + (last ? root.trayEdge : 0);
+            }
+
+            Glass {
+                visible: entry.trayHeight > 0
+                y: parent.height - root.trayEdge
+                width: parent.width
+                height: entry.trayHeight
+                radius: Look.px(20)
             }
 
             Loader {
                 anchors.fill: parent
+                anchors.leftMargin: entry.onGlass ? root.trayEdge : 0
+                anchors.rightMargin: anchors.leftMargin
+                anchors.bottomMargin: entry.last || entry.holds ? root.trayEdge : 0
                 sourceComponent: entry.line === "header" ? header : entry.line === "best" ? best : entry.line === "inside" ? inside : entry.line === "technical" ? technical : cellsRow
             }
 
@@ -251,12 +300,12 @@ Item {
                 Item {
                     Label {
                         anchors.left: parent.left
-                        anchors.leftMargin: Look.px(8)
+                        anchors.leftMargin: Look.px(4)
                         anchors.right: more.visible ? more.left : parent.right
                         anchors.bottom: parent.bottom
                         height: Look.px(root.sticky ? 32 : 28)
                         text: entry.title
-                        font.pixelSize: Look.px(root.sticky ? 14 : 13)
+                        font.pixelSize: Look.px(14)
                         font.weight: Font.DemiBold
                         Accessible.role: Accessible.Heading
                         Accessible.name: text
@@ -279,14 +328,15 @@ Item {
             Component {
                 id: cellsRow
                 Row {
+                    anchors.fill: parent
                     spacing: Look.px(8)
                     Repeater {
                         model: entry.cells
                         Item {
                             id: place
                             required property var modelData
-                            width: (entry.width - (perLine - 1) * Look.px(8)) / perLine
-                            height: entry.height
+                            width: (parent.width - (perLine - 1) * Look.px(8)) / perLine
+                            height: parent.height
                             readonly property int perLine: root.search ? root.search.columns : root.page.engine.programs.columns
 
                             Loader {
@@ -310,7 +360,7 @@ Item {
                 Item {
                     BestHit {
                         width: parent.width
-                        height: parent.height - Look.px(1)
+                        height: parent.height - Look.px(5)
                         lines: root
                         cell: entry.cells[0] ?? {}
                     }
@@ -323,11 +373,11 @@ Item {
                     NavButton {
                         id: card
                         readonly property string key: "technical"
-                        y: Look.px(8)
+                        y: Look.px(12)
                         width: parent.width
-                        height: Look.px(52)
-                        corner: Look.px(17)
-                        raised: true
+                        height: Look.px(54)
+                        corner: Look.px(20)
+                        glass: true
                         text: entry.title
                         suggested: root.page.fieldLive && root.currentKey === key
                         Accessible.description: note.text
@@ -341,7 +391,7 @@ Item {
                         contentItem: Item {
                             Tile {
                                 id: tool
-                                x: Look.px(8)
+                                x: Look.px(12)
                                 anchors.verticalCenter: parent.verticalCenter
                                 icon: entry.cells[0]?.icon ?? ""
                                 tint: entry.cells[0]?.tint ?? Look.first
@@ -379,6 +429,7 @@ Item {
                                 anchors.rightMargin: Look.px(15)
                                 anchors.verticalCenter: parent.verticalCenter
                                 size: 14
+                                color: Look.accent
                                 symbol: entry.expanded ? "ng:up" : "ng:down"
                             }
                         }
@@ -436,7 +487,7 @@ Item {
             y: view.pushed
             width: parent.width
             height: Look.px(32)
-            leftPadding: Look.px(8)
+            leftPadding: Look.px(4)
             text: visible ? root.lines.titleOfGroup(view.topGroup) : ""
             font.pixelSize: Look.px(14)
             font.weight: Font.DemiBold

@@ -18,6 +18,7 @@
 #include <PlasmaActivities/Consumer>
 
 #include <QJSEngine>
+#include <QLocale>
 
 using namespace Qt::StringLiterals;
 
@@ -252,6 +253,16 @@ QString Words::fileManager()
 QString Words::t(const QString &en, const QString &it)
 {
     return Ng::italian() ? it : en;
+}
+
+QString Words::greeting(const QDateTime &when)
+{
+    return Ng::greeting(when.time().hour());
+}
+
+QString Words::today(const QDateTime &when)
+{
+    return Ng::today(when.date()) + u" · "_s + QLocale::system().toString(when.time(), QLocale::ShortFormat);
 }
 
 #include "moc_menuengine.cpp"

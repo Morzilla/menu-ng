@@ -79,7 +79,7 @@ private:
     bool m_loaded = false;
 };
 
-/** The groups with their numbers, for the column on the left. The numbers add up to ProgramsPage.total. */
+/** The groups with their numbers, for the column on the right. The numbers add up to ProgramsPage.total. */
 class GroupsModel : public QAbstractListModel
 {
     Q_OBJECT

@@ -15,8 +15,10 @@ plasma_add_applet(org.morzilla.ngmenu
         FadeEffect.qml
         FileCard.qml
         FileMenu.qml
+        Glass.qml
         Glyph.qml
         GroupIndex.qml
+        Head.qml
         HomePage.qml
         IconButton.qml
         Label.qml
@@ -26,6 +28,7 @@ plasma_add_applet(org.morzilla.ngmenu
         MenuData.qml
         MenuPage.qml
         NavButton.qml
+        PanelButton.qml
         Pill.qml
         PinnedCell.qml
         PinnedGrid.qml
@@ -40,6 +43,7 @@ plasma_add_applet(org.morzilla.ngmenu
         SearchField.qml
         SearchPage.qml
         Selection.qml
+        Shine.qml
         SideColumn.qml
         SlimBar.qml
         TextLink.qml
@@ -48,8 +52,10 @@ plasma_add_applet(org.morzilla.ngmenu
         config.qml
         Navigator.js
     CPP_SOURCES
+        ${engine}/cover.cpp ${engine}/cover.h
         ${engine}/drawings.cpp ${engine}/drawings.h
         ${engine}/filefacts.cpp ${engine}/filefacts.h
+        ${engine}/glass.cpp ${engine}/glass.h
         ${engine}/iconlook.cpp ${engine}/iconlook.h
         ${engine}/lines.cpp ${engine}/lines.h
         ${engine}/menuengine.cpp ${engine}/menuengine.h

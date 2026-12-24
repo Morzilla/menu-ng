@@ -33,7 +33,9 @@ NavButton {
     // One place back or on, with the keyboard
     signal moveWanted(int step)
 
-    corner: Look.px(17)
+    property real tileSize: 46
+
+    corner: Look.px(18)
     text: name
     hint: dragged ? "" : label.truncated && subtitle.length > 0 ? name + "\n" + subtitle : label.truncated ? name : subtitle
     suggested: page.fieldLive && index === 0
@@ -60,21 +62,24 @@ NavButton {
         Tile {
             id: tile
             anchors.horizontalCenter: parent.horizontalCenter
-            y: Look.px(8)
-            size: 46
-            corner: 14
-            glyph: 25
+            y: Math.round((parent.height - height - Look.px(23)) / 2)
+            size: cell.tileSize
+            corner: cell.tileSize * 0.326
+            glyph: cell.tileSize * 0.522
+            lifted: true
             icon: cell.drawing
             tint: cell.tint
         }
         Label {
             id: label
             anchors.top: tile.bottom
-            anchors.topMargin: Look.px(6)
-            width: parent.width
+            anchors.topMargin: Look.px(5)
+            x: Look.px(2)
+            width: parent.width - 2 * x
             height: Look.px(18)
             horizontalAlignment: Text.AlignHCenter
             text: cell.name
+            font.pixelSize: Look.px(12.5)
         }
         Grid {
             x: Look.px(10)

@@ -79,6 +79,12 @@ QString marked(const QString &text, const QString &typed, const QString &open, c
 /** "just now", "10 minutes ago", "3 hours ago", "yesterday", "Monday", "12 December", "3 May 2024"; empty when unknown. */
 QString ago(const QDateTime &when, const QDateTime &now, bool inItalian = italian());
 
+/** "Good morning", "Good afternoon", "Good evening", by the hour. */
+QString greeting(int hour, bool inItalian = italian());
+
+/** "Thursday 24 December", in the language of the texts. */
+QString today(const QDate &date, bool inItalian = italian());
+
 /** "247 GB", "9.4 GB", as disks are sold (1 GB = 10^9). */
 QString bytes(qint64 size);
 

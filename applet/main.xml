@@ -9,8 +9,8 @@
     <kcfgfile name=""/>
     <group name="General">
         <entry name="icon" type="String">
-            <label>The icon in the panel.</label>
-            <default>start-here-kde-symbolic</default>
+            <label>The icon in the panel. "ng:grid" is the menu's own drawing.</label>
+            <default>ng:grid</default>
         </entry>
         <entry name="pinnedColumns" type="Int">
             <label>How many pinned programs side by side.</label>

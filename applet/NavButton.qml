@@ -25,6 +25,8 @@ T.AbstractButton {
     property Item owner: null
     property real corner: Look.px(14)
     property bool raised: false
+    // On a tray of its own
+    property bool glass: false
     property bool lined: raised
     property bool hasMenu: false
     property string hint
@@ -55,23 +57,33 @@ T.AbstractButton {
         }
     }
 
-    background: Rectangle {
-        radius: Math.min(button.corner, height / 2)
-        color: button.selected ? "transparent" : button.pointed || button.held ? Look.control : button.raised ? Look.card : "transparent"
-        border.width: button.lined || button.held ? 1 : 0
-        border.color: Look.line
-
-        Behavior on color {
-            ColorAnimation {
-                duration: Kirigami.Units.shortDuration
+    background: Item {
+        Loader {
+            anchors.fill: parent
+            active: button.glass
+            sourceComponent: Glass {
+                radius: Math.min(button.corner, height / 2)
             }
         }
+        Rectangle {
+            anchors.fill: parent
+            radius: Math.min(button.corner, height / 2)
+            color: button.held && !button.selected ? Look.chosen : button.pointed && !button.selected ? (button.raised ? Look.chosen : Look.hover) : button.raised ? Look.control : "transparent"
+            border.width: button.lined ? 1 : 0
+            border.color: Look.dark ? Look.line : Look.rim
 
+            Behavior on color {
+                ColorAnimation {
+                    duration: Kirigami.Units.shortDuration
+                }
+            }
+        }
         Loader {
             anchors.fill: parent
             active: button.selected
             sourceComponent: Selection {
                 radius: Math.min(button.corner, height / 2)
+                edged: button.activeFocus
             }
         }
     }

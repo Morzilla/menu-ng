@@ -4,7 +4,7 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 
-// How round the corners of Plasma's popups are. The column on the left goes up to the edge of the window and must have
+// How round the corners of Plasma's popups are. The light in the glass goes up to the edge of the window and must have
 // the same corners; no property says it, so it is measured on the shape the Plasma style gives.
 #pragma once
 

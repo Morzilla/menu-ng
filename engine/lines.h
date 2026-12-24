@@ -25,6 +25,7 @@ struct Line {
     int count = 0;
     bool expanded = false;
     QVariantList cells; // maps with a "key"; an empty map is a gap
+    bool last = false; // of the rows under one header: the glass they lie on ends here (set by the model)
 
     bool operator==(const Line &) const = default;
 };
@@ -38,6 +39,9 @@ QVariantMap toMap(const Program &program);
 /** All the programs: groups in order, `columns` cells side by side, the folded ones of `open` under their NG version, the
  *  technical ones behind a line of their own, listed when `technicalOpen`. Empty groups are left out. */
 QList<Line> programLines(const QList<Program> &programs, const QList<Group> &groups, int columns, const QStringList &open, bool technicalOpen);
+
+/** With `last` set where the rows under a header end. */
+QList<Line> withEnds(QList<Line> lines);
 }
 
 class LinesModel : public QAbstractListModel
@@ -57,6 +61,7 @@ public:
         CountRole,
         ExpandedRole,
         CellsRole,
+        LastRole,
     };
     Q_ENUM(Roles)
 

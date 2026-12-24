@@ -124,6 +124,24 @@ private Q_SLOTS:
         QCOMPARE(mark({}, u"kate"_s), QString());
     }
 
+    void greeting()
+    {
+        QCOMPARE(Ng::greeting(8, true), u"Buongiorno"_s);
+        QCOMPARE(Ng::greeting(12, true), u"Buongiorno"_s);
+        QCOMPARE(Ng::greeting(12, false), u"Good afternoon"_s);
+        QCOMPARE(Ng::greeting(13, true), u"Buon pomeriggio"_s);
+        QCOMPARE(Ng::greeting(18, true), u"Buonasera"_s);
+        QCOMPARE(Ng::greeting(3, false), u"Good evening"_s);
+        QCOMPARE(Ng::greeting(5, false), u"Good morning"_s);
+    }
+
+    void today()
+    {
+        // (whatever language the computer counts its days in)
+        QCOMPARE(Ng::today(QDate(2026, 12, 24), true), u"giovedì 24 dicembre"_s);
+        QCOMPARE(Ng::today(QDate(2026, 12, 24), false), u"Thursday 24 December"_s);
+    }
+
     void ago()
     {
         const QDateTime now(QDate(2026, 12, 23), QTime(15, 0));

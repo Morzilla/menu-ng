@@ -17,10 +17,11 @@
 #include <QPainterPath>
 #include <QQuickWindow>
 
-// The last few, so that the menu opens with its pictures instead of filling up again (4 MB)
+// The last few, so that the menu opens with its pictures instead of filling up again (12 MB: the large cover asks for
+// one of 1 to 3 MB)
 static QCache<QString, QImage> &kept()
 {
-    static QCache<QString, QImage> cache(4 * 1024);
+    static QCache<QString, QImage> cache(12 * 1024);
     return cache;
 }
 
@@ -37,6 +38,12 @@ FilePicture::FilePicture(QQuickItem *parent)
     m_ask.setSingleShot(true);
     m_ask.setInterval(0);
     connect(&m_ask, &QTimer::timeout, this, &FilePicture::ask);
+    // (a preview may take its time: the icon does not wait for it for ever)
+    m_patience.setSingleShot(true);
+    m_patience.setInterval(350);
+    connect(&m_patience, &QTimer::timeout, this, [this] {
+        setSettled(true);
+    });
 }
 
 FilePicture::~FilePicture()
@@ -66,6 +73,27 @@ bool FilePicture::ready() const
     return !m_image.isNull();
 }
 
+bool FilePicture::settled() const
+{
+    return m_settled;
+}
+
+const QImage &FilePicture::image() const
+{
+    return m_image;
+}
+
+void FilePicture::setSettled(bool settled)
+{
+    if (settled) {
+        m_patience.stop();
+    }
+    if (settled != m_settled) {
+        m_settled = settled;
+        Q_EMIT settledChanged();
+    }
+}
+
 QString FilePicture::iconName() const
 {
     const QMimeDatabase db;
@@ -78,6 +106,7 @@ void FilePicture::setSource(const QUrl &source)
     if (source != m_source) {
         m_source = source;
         setImage({});
+        setSettled(source.isEmpty());
         m_ask.start();
         Q_EMIT sourceChanged();
     }
@@ -125,6 +154,9 @@ void FilePicture::setImage(const QImage &image)
     if (was != ready()) {
         Q_EMIT readyChanged();
     }
+    if (ready()) {
+        setSettled(true);
+    }
 }
 
 void FilePicture::ask()
@@ -133,7 +165,11 @@ void FilePicture::ask()
         m_job->disconnect(this);
         m_job->kill();
     }
-    if (!m_source.isLocalFile() || !isVisible() || !window() || width() < 1 || height() < 1) {
+    if (!m_source.isLocalFile()) {
+        setSettled(true);
+        return;
+    }
+    if (!isVisible() || !window() || width() < 1 || height() < 1) {
         return;
     }
     const qreal dpr = window()->effectiveDevicePixelRatio();
@@ -155,6 +191,12 @@ void FilePicture::ask()
             setImage(preview);
         }
     });
+    connect(job, &KJob::finished, this, [this] {
+        setSettled(true);
+    });
+    if (!m_settled) {
+        m_patience.start();
+    }
 }
 
 void FilePicture::paint(QPainter *painter)

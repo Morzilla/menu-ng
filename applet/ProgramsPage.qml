@@ -36,12 +36,12 @@ Item {
 
     RowLayout {
         id: title
-        y: Look.px(10)
+        y: 0
         width: parent.width
-        height: Look.px(22)
+        height: Look.px(30)
         Label {
             Layout.fillWidth: true
-            Layout.leftMargin: Look.px(8)
+            Layout.leftMargin: Look.px(4)
             text: Words.t("All programs", "Tutti i programmi")
             font.pixelSize: Look.px(15)
             font.weight: Font.DemiBold
@@ -49,7 +49,7 @@ Item {
             Accessible.name: text
         }
         Label {
-            Layout.rightMargin: Look.px(8)
+            Layout.rightMargin: Look.px(4)
             small: true
             text: Look.programs(all.engine.programs.total)
         }
@@ -60,7 +60,7 @@ Item {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: title.bottom
-        anchors.topMargin: Look.px(6)
+        anchors.topMargin: Look.px(2)
         anchors.bottom: parent.bottom
         page: all.page
         lines: all.engine.programs.lines

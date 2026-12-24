@@ -7,7 +7,7 @@
 import QtQuick
 
 IconButton {
-    size: 36
+    size: 40
     glyph: 17
     raised: true
 }

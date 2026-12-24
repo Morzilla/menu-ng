@@ -145,6 +145,17 @@ QList<Line> programLines(const QList<Program> &programs, const QList<Group> &gro
     }
     return lines;
 }
+
+QList<Line> withEnds(QList<Line> lines)
+{
+    const auto onGlass = [&lines](qsizetype row) {
+        return row < lines.size() && (lines.at(row).kind == "row"_L1 || lines.at(row).kind == "child"_L1);
+    };
+    for (qsizetype row = 0; row < lines.size(); ++row) {
+        lines[row].last = onGlass(row) && !onGlass(row + 1);
+    }
+    return lines;
+}
 }
 
 int LinesModel::rowCount(const QModelIndex &parent) const
@@ -177,13 +188,15 @@ QVariant LinesModel::data(const QModelIndex &index, int role) const
         return line.expanded;
     case CellsRole:
         return line.cells;
+    case LastRole:
+        return line.last;
     }
     return {};
 }
 
 QHash<int, QByteArray> LinesModel::roleNames() const
 {
-    return {{LineRole, "line"}, {GroupRole, "group"}, {TitleRole, "title"}, {CountRole, "total"}, {ExpandedRole, "expanded"}, {CellsRole, "cells"}};
+    return {{LineRole, "line"}, {GroupRole, "group"}, {TitleRole, "title"}, {CountRole, "total"}, {ExpandedRole, "expanded"}, {CellsRole, "cells"}, {LastRole, "last"}};
 }
 
 const QList<Ng::Line> &LinesModel::lines() const
@@ -191,8 +204,9 @@ const QList<Ng::Line> &LinesModel::lines() const
     return m_lines;
 }
 
-void LinesModel::setLines(const QList<Ng::Line> &lines)
+void LinesModel::setLines(const QList<Ng::Line> &wanted)
 {
+    const QList<Ng::Line> lines = Ng::withEnds(wanted);
     if (lines == m_lines) {
         return;
     }

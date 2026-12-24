@@ -24,20 +24,11 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        anchors.margins: -Look.px(3)
-        visible: field.live
-        radius: height / 2
-        color: "transparent"
-        border.width: Look.px(3)
-        border.color: Look.ring
-    }
-
-    Rectangle {
-        anchors.fill: parent
         radius: height / 2
         color: Look.control
         border.width: 1
-        border.color: field.live ? Look.accent : Look.line
+        // (where the keyboard is, the caret says; a bright ring around it would be the first thing one sees)
+        border.color: field.live ? Qt.tint(Look.line, Qt.alpha(Look.accent, 0.12)) : Look.line
     }
 
     Glyph {
@@ -67,7 +58,7 @@ Item {
         selectedTextColor: "white"
         selectByMouse: true
         font.family: Look.family
-        font.pixelSize: Look.px(14)
+        font.pixelSize: Look.px(13.5)
         renderType: Screen.devicePixelRatio % 1 === 0 ? TextInput.NativeRendering : TextInput.QtRendering
         inputMethodHints: Qt.ImhNoPredictiveText
 
@@ -85,7 +76,7 @@ Item {
             visible: input.text.length === 0 && input.preeditText.length === 0
             text: Words.t("Search programs, files, settings, or do a sum", "Cerca programmi, file, impostazioni, o fai un conto")
             color: Look.soft
-            font.pixelSize: Look.px(14)
+            font.pixelSize: Look.px(13.5)
             Accessible.ignored: true
         }
     }

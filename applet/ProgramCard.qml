@@ -216,7 +216,6 @@ PopCard {
             height: Look.px(33)
             text: modelData.text
             symbol: modelData.icon
-            tint: modelData.tint
             tailSymbol: modelData.here ? "ng:tick" : ""
             emphasis: modelData.here
             Accessible.role: Accessible.RadioButton
@@ -240,7 +239,6 @@ PopCard {
         visible: card.choosing && card.menu.moved
         text: Words.t("Back to its usual group", "Rimetti dove stava")
         symbol: "ng:undo"
-        amongTiles: true
         onClicked: card.page.moveInMenu("moveBack")
     }
 }
