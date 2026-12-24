@@ -51,6 +51,8 @@ Item {
     readonly property real below: often ? gap + headHeight + Look.px(8) + oftenCards.height : 0
     // A lower cover before anything has to be scrolled
     readonly property bool low: withFiles && only.length === 0 && !narrow && above + Look.px(262) + headHeight + Look.px(8) + leastTray > height + 1
+    // Still not enough (large letters on a small screen): no cover, two small files side by side
+    readonly property bool lowest: low && above + Look.px(178) + headHeight + Look.px(8) + leastTray > height + 1
     readonly property real trayRoom: height - above - (withFiles ? covers.height : 0) - headHeight - Look.px(8) - below
 
     function showFiles() {
@@ -128,11 +130,11 @@ Item {
             property bool navArea: true
             // One file: a cover as wide as the page. Two: two covers. From three on one cover and the others beside it,
             // and after the first four (the files of one program) in two columns under them
-            readonly property int side: home.narrow ? 0 : home.low ? 2 : 3
-            readonly property real tall: Look.px(home.narrow ? 180 : home.low ? 178 : 262)
+            readonly property int side: home.narrow ? 0 : home.lowest ? 1 : home.low ? 2 : 3
+            readonly property real tall: Look.px(home.narrow ? 180 : home.lowest ? 80 : home.low ? 178 : 262)
             readonly property real space: Look.px(12)
             readonly property real between: Look.px(11)
-            readonly property real coverWidth: home.narrow || home.files < 2 ? width : home.files === 2 ? (width - space) / 2 : Math.round((width - space) * 0.5714)
+            readonly property real coverWidth: home.narrow || home.files < 2 ? width : home.files === 2 || home.lowest ? (width - space) / 2 : Math.round((width - space) * 0.5714)
             readonly property int beside: Math.min(side, home.files - 1)
             readonly property int under: Math.max(0, home.files - 1 - side)
 
@@ -163,7 +165,7 @@ Item {
                     y: place.y
                     width: place.width
                     height: place.height
-                    big: index === 0 || home.files === 2 && !home.narrow
+                    big: !home.lowest && (index === 0 || home.files === 2 && !home.narrow)
                     page: home.page
                     recent: home.engine.recent
                 }

@@ -74,7 +74,8 @@ NavButton {
             id: label
             anchors.top: tile.bottom
             anchors.topMargin: Look.px(5)
-            x: Look.px(2)
+            // (a long name stops before the round corners of the ground under it)
+            x: Look.px(implicitWidth > parent.width - Look.px(4) ? 7 : 2)
             width: parent.width - 2 * x
             height: Look.px(18)
             horizontalAlignment: Text.AlignHCenter

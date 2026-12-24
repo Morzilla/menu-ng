@@ -616,20 +616,44 @@ FocusScope {
         imagePath: Plasmoid.formFactor === PlasmaCore.Types.Planar ? "widgets/background" : "dialogs/background"
     }
 
+    // The window with the round corners of the mock-up. Where Plasma's own shape stays (on the desktop), the light takes that one
+    RoundWindow {
+        id: roundWindow
+        radius: Look.px(30)
+        shade: Look.shade
+        blur: 48
+        drop: 14
+    }
+
+    readonly property rect whole: roundWindow.active ? Qt.rect(roundWindow.outline.x - edgeLeft, roundWindow.outline.y - edgeTop, roundWindow.outline.width, roundWindow.outline.height) : Qt.rect(-edgeLeft, -edgeTop, width + edgeLeft + edgeRight, height + edgeTop + edgeBottom)
+
     GlassLight {
-        x: -root.edgeLeft
-        y: -root.edgeTop
-        width: root.width + root.edgeLeft + root.edgeRight
-        height: root.height + root.edgeTop + root.edgeBottom
+        x: root.whole.x
+        y: root.whole.y
+        width: root.whole.width
+        height: root.whole.height
         // (a round corner larger than the window's would leave a gap, a smaller one would stick out)
         radius: root.corner
         zoom: Look.zoom
-        ground: Look.veil
+        // (the ground of the style is not painted then: it is added here)
+        ground: roundWindow.active ? Look.over(Look.veil, shape.ground) : Look.veil
         sky: Look.sky
         glow: Look.glow
         dusk: Look.dusk
     }
-    readonly property real corner: shape.radius
+    // The light along its edge
+    Rectangle {
+        x: root.whole.x
+        y: root.whole.y
+        width: root.whole.width
+        height: root.whole.height
+        visible: roundWindow.active
+        radius: root.corner
+        color: "transparent"
+        border.width: 1
+        border.color: Look.rim
+    }
+    readonly property real corner: roundWindow.active ? roundWindow.radius : shape.radius
     WindowShape {
         id: shape
         imagePath: frame.imagePath

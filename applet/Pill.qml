@@ -24,7 +24,8 @@ NavButton {
     corner: implicitHeight / 2
     leftPadding: Look.px(12)
     rightPadding: Look.px(12)
-    raised: true
+    // (one that is on has its own ground, not one more over it)
+    raised: !on
     // (what a screen reader says is on; how it looks follows `on`)
     checkable: choice
     autoExclusive: choice
@@ -37,6 +38,9 @@ NavButton {
         anchors.fill: parent
         z: -1
         visible: pill.on && !pill.selected
+        color: Look.pillOn
+        border.width: 1
+        border.color: Look.dark ? Look.rim : Qt.alpha(Look.accent, 0.5)
         radius: pill.corner
     }
 

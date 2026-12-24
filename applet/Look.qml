@@ -20,7 +20,7 @@ Item {
 
     readonly property color text: around ? around.Kirigami.Theme.textColor : "#eef3fa"
     // (a touch stronger than on the plain grounds the scheme is made for)
-    readonly property color ink: dark ? mix(text, Qt.rgba(1, 1, 1, 1), 0.45) : mix(text, Qt.rgba(0.04, 0.09, 0.18, 1), 0.6)
+    readonly property color ink: dark ? mix(text, Qt.rgba(1, 1, 1, 1), 0.35) : mix(text, Qt.rgba(0.04, 0.09, 0.18, 1), 0.6)
     readonly property color ground: around ? around.Kirigami.Theme.backgroundColor : "#27292d"
     readonly property bool dark: light(text) > light(ground)
     readonly property string family: letters.family
@@ -55,8 +55,12 @@ Item {
     readonly property color hover: dark ? near(13, 1, 0.92, 0.13) : near(14, 0.76, 0.7, 0.16)
     readonly property color line: dark ? near(13, 1, 0.92, 0.14) : near(12, 0.37, 0.37, 0.18)
     readonly property color keyGround: dark ? near(20, 0.5, 0.1, 0.4) : Qt.rgba(1, 1, 1, 0.5)
-    // What is chosen, or what Enter opens. With the keyboard on it, it has an edge too
-    readonly property color chosen: dark ? near(9, 1, 0.8, 0.26) : near(12, 0.75, 0.64, 0.22)
+    // What is chosen, or what Enter opens. On dark glass it can only be a little lighter than its ground, or its text could
+    // not be read over a white window: a thin rim helps. With the keyboard on it, it has a stronger edge
+    readonly property color chosen: dark ? near(12, 0.95, 0.73, 0.25) : near(12, 0.75, 0.64, 0.22)
+    // (a pill that is on lies among others that are brighter than the ground: on light glass it needs more than a shade)
+    readonly property color pillOn: dark ? chosen : near(14, 0.75, 0.62, 0.4)
+    readonly property color chosenRim: dark ? near(13, 1, 0.93, 0.18) : Qt.rgba(1, 1, 1, 0.4)
     readonly property color chosenEdge: Qt.alpha(accent, dark ? 0.85 : 0.75)
     // Cards over the page: nearly opaque, or what is under them could be read through them
     readonly property color popFirst: dark ? near(18, 0.4, 0.27, 0.985) : near(10, 0.7, 0.935, 0.985)
@@ -129,6 +133,13 @@ Item {
 
     function mix(a: color, b: color, part: real): color {
         return Qt.rgba(a.r * part + b.r * (1 - part), a.g * part + b.g * (1 - part), a.b * part + b.b * (1 - part), 1);
+    }
+
+    // One colour of glass laid on another
+    function over(top: color, under: color): color {
+        const a = top.a + under.a * (1 - top.a);
+        const part = (t, u) => a > 0 ? (t * top.a + u * under.a * (1 - top.a)) / a : 0;
+        return Qt.rgba(part(top.r, under.r), part(top.g, under.g), part(top.b, under.b), a);
     }
 
     function light(c: color): real {

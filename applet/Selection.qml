@@ -11,6 +11,6 @@ Rectangle {
     property bool edged: false
 
     color: Look.chosen
-    border.width: edged ? Math.max(1, Look.px(1.5)) : 0
-    border.color: Look.chosenEdge
+    border.width: edged ? Math.max(1, Look.px(1.5)) : 1
+    border.color: edged ? Look.chosenEdge : Look.chosenRim
 }

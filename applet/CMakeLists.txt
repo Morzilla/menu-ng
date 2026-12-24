@@ -66,6 +66,7 @@ plasma_add_applet(org.morzilla.ngmenu
         ${engine}/programmenu.cpp ${engine}/programmenu.h
         ${engine}/programs.cpp ${engine}/programs.h
         ${engine}/programtable.cpp ${engine}/programtable.h
+        ${engine}/roundwindow.cpp ${engine}/roundwindow.h
         ${engine}/search.cpp ${engine}/search.h
         ${engine}/session.cpp ${engine}/session.h
         ${engine}/settingspages.cpp ${engine}/settingspages.h
@@ -104,6 +105,7 @@ target_link_libraries(org.morzilla.ngmenu PRIVATE
     KF6::Runner
     KF6::Service
     KF6::Svg
+    KF6::WindowSystem
     Plasma::Activities
     Plasma::ActivitiesStats
     Plasma::Plasma

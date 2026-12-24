@@ -69,8 +69,8 @@ T.AbstractButton {
             anchors.fill: parent
             radius: Math.min(button.corner, height / 2)
             color: button.held && !button.selected ? Look.chosen : button.pointed && !button.selected ? (button.raised ? Look.chosen : Look.hover) : button.raised ? Look.control : "transparent"
-            border.width: button.lined ? 1 : 0
-            border.color: Look.dark ? Look.line : Look.rim
+            border.width: button.lined || button.held ? 1 : 0
+            border.color: button.held ? Look.chosenRim : Look.dark ? Look.line : Look.rim
 
             Behavior on color {
                 ColorAnimation {

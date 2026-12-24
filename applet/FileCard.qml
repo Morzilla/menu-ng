@@ -90,7 +90,8 @@ NavButton {
                 size: sheet.low ? 72 : 104
                 glyph: size
                 bare: true
-                icon: picture.iconName
+                // (the letters in the one of a PDF run into each other at this size: a plain page, the name says the rest)
+                icon: picture.iconName.includes("pdf") ? "ng:doc" : picture.iconName
             }
             Label {
                 id: title

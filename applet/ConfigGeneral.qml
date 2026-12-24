@@ -24,6 +24,8 @@ KCM.SimpleKCM {
     property int cfg_pinnedColumnsDefault
     property bool cfg_showFilesDefault
     property bool cfg_mostUsedFirstDefault
+    property int cfg_sizedFor
+    property int cfg_sizedForDefault
     property var cfg_favorites
     property var cfg_favoritesDefault
     property bool cfg_favoritesPortedToKAstats
@@ -60,6 +62,8 @@ KCM.SimpleKCM {
         id: row
         property string title
         property string note
+        // The control the words belong to: a click on them is a click on it
+        property QQC2.Switch buddy: null
         Layout.fillWidth: true
         Layout.margins: Kirigami.Units.gridUnit * 0.8
         Layout.leftMargin: Kirigami.Units.gridUnit
@@ -69,6 +73,10 @@ KCM.SimpleKCM {
         ColumnLayout {
             Layout.fillWidth: true
             spacing: 2
+            TapHandler {
+                enabled: row.buddy !== null
+                onTapped: row.buddy.toggle()
+            }
             QQC2.Label {
                 Layout.fillWidth: true
                 text: row.title
@@ -176,6 +184,7 @@ KCM.SimpleKCM {
             Row {
                 title: Words.t("Show the last files opened", "Mostra gli ultimi file aperti")
                 note: Words.t("Off, the menu does not even ask which files were opened: not on its first page, not in the menu of a program, not in the search.", "Se è spento, il menu non chiede nemmeno quali file sono stati aperti: né nella prima pagina, né nel menu di un programma, né nella ricerca.")
+                buddy: files
                 QQC2.Switch {
                     id: files
                     Accessible.name: parent.title

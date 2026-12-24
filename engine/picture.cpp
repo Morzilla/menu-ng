@@ -150,6 +150,8 @@ void FilePicture::setImage(const QImage &image)
 {
     const bool was = ready();
     m_image = image;
+    // (it is measured and laid down in its own points: with the scale of the screen in it a brush would repeat it)
+    m_image.setDevicePixelRatio(1);
     update();
     if (was != ready()) {
         Q_EMIT readyChanged();
