@@ -82,6 +82,12 @@ void ProgramMenu::setApplet(Plasma::Applet *applet)
     m_applet = applet;
 }
 
+void ProgramMenu::setByName(bool byName)
+{
+    m_byName = byName;
+    Q_EMIT changed();
+}
+
 QString ProgramMenu::program() const
 {
     return m_program;
@@ -143,7 +149,7 @@ QVariantList ProgramMenu::management() const
         }
     }
     // (one that is folded goes where its NG version goes)
-    if (const Ng::Program *p = m_store->find(m_program); p && p->parent.isEmpty()) {
+    if (const Ng::Program *p = m_store->find(m_program); p && p->parent.isEmpty() && !m_byName) {
         list.append(entry(u"move"_s, Ng::t("Move to…", "Sposta in…"), u"ng:move"_s));
     }
     // (a desktop locked by who manages the computer: nothing to edit or remove)

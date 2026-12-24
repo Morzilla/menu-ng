@@ -48,6 +48,9 @@ MenuEngine::MenuEngine(QObject *parent)
             refresh();
         }
     });
+    connect(&m_programs, &ProgramsPage::byNameChanged, this, [this] {
+        m_programMenu.setByName(m_programs.byName());
+    });
     connect(&m_session, &Session::failed, this, &MenuEngine::tell);
     connect(&m_programMenu, &ProgramMenu::failed, this, &MenuEngine::tell);
 

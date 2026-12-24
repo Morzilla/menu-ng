@@ -5,6 +5,7 @@
 */
 
 #include "programs.h"
+#include "letters.h"
 #include "open.h"
 #include "order.h"
 
@@ -416,6 +417,25 @@ void ProgramsPage::setMostUsedFirst(bool first)
     }
 }
 
+bool ProgramsPage::byName() const
+{
+    return m_byName;
+}
+
+void ProgramsPage::setByName(bool byName)
+{
+    if (byName != m_byName) {
+        m_byName = byName;
+        rebuild();
+        Q_EMIT byNameChanged();
+    }
+}
+
+QVariantList ProgramsPage::letters() const
+{
+    return m_letters;
+}
+
 bool ProgramsPage::technicalOpen() const
 {
     return m_technicalOpen;
@@ -488,7 +508,12 @@ void ProgramsPage::rebuild()
     }
     const QList<Ng::Group> groups = Ng::ProgramTable::self().groups();
     const QList<Ng::Program> programs = m_mostUsedFirst ? Ng::arrangedBy(m_store->order(), m_store->programs()) : m_store->programs();
-    m_lines.setLines(Ng::programLines(programs, groups, m_columns, m_open, m_technicalOpen));
+    const Ng::ByName named = m_byName ? Ng::byName(programs) : Ng::ByName();
+    m_lines.setLines(m_byName ? Ng::letterLines(named, m_columns, m_open) : Ng::programLines(programs, groups, m_columns, m_open, m_technicalOpen));
+    if (const QVariantList letters = Ng::toList(named.letters); letters != m_letters) {
+        m_letters = letters;
+        Q_EMIT lettersChanged();
+    }
     QList<GroupsModel::Row> rows;
     int total = 0;
     for (const Ng::Group &group : groups) {
