@@ -331,12 +331,24 @@ Item {
                         text: entry.title
                         suggested: root.page.fieldLive && root.currentKey === key
                         Accessible.description: note.text
-                        Accessible.expandable: true
-                        Accessible.expanded: entry.expanded
                         onActiveFocusChanged: if (activeFocus) {
                             root.currentKey = key;
                         }
                         onClicked: root.activated(key, entry.cells[0])
+
+                        // (both are of Qt 6.12: written as Accessible.expanded, an older Qt would not load the menu at all)
+                        Binding {
+                            when: "expandable" in card.Accessible
+                            target: card.Accessible
+                            property: "expandable"
+                            value: true
+                        }
+                        Binding {
+                            when: "expanded" in card.Accessible
+                            target: card.Accessible
+                            property: "expanded"
+                            value: entry.expanded
+                        }
 
                         contentItem: Item {
                             Tile {
