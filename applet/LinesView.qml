@@ -37,6 +37,8 @@ Item {
     signal toolWanted(var cell)
     signal moreWanted(string group)
     signal lettersWanted
+    // The arrows have come to this one
+    signal went(string key)
 
     function buttonOf(key: string): Item {
         const item = view.itemAtIndex(lines.rowOf(key));
@@ -70,6 +72,7 @@ Item {
         const button = buttonOf(key);
         if (button) {
             button.forceActiveFocus(Qt.TabFocusReason);
+            went(key);
         }
     }
 
@@ -315,11 +318,15 @@ Item {
                         Accessible.role: Accessible.Heading
                         Accessible.name: text
                     }
-                    LetterHeading {
-                        visible: root.letters
+                    Loader {
+                        active: root.letters
+                        // (under the letter, that is drawn by the title)
+                        z: -1
                         anchors.bottom: parent.bottom
                         anchors.bottomMargin: Look.px(2)
-                        onClicked: root.lettersWanted()
+                        sourceComponent: LetterHeading {
+                            onClicked: root.lettersWanted()
+                        }
                     }
                     TextLink {
                         id: more

@@ -419,7 +419,7 @@ FocusScope {
         if (area.currentKey && typeof area.go === "function") {
             area.go(area.currentKey);
         } else {
-            focusOn(Navigator.inOrder(area)[0]);
+            focusOn(area.entrance ?? Navigator.inOrder(area)[0]);
         }
     }
 

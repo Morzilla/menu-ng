@@ -14,6 +14,8 @@ Rectangle {
 
     required property MenuEngine engine
     readonly property bool navArea: true
+    // Where Tab comes in: on the one that is chosen, not always on the first
+    readonly property Item entrance: engine.programs.byName ? letters : groups
 
     implicitWidth: both.implicitWidth + Look.px(4)
     implicitHeight: both.implicitHeight + Look.px(4)
@@ -29,11 +31,13 @@ Rectangle {
         anchors.centerIn: parent
 
         Choice {
+            id: groups
             text: Words.t("Categories", "Categorie")
             on: !order.engine.programs.byName
             onClicked: Plasmoid.configuration.byName = false
         }
         Choice {
+            id: letters
             text: "A-Z"
             on: order.engine.programs.byName
             Accessible.name: Words.t("By name, A to Z", "Per nome, dalla A alla Z")

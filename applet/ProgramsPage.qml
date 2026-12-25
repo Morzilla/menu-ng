@@ -38,6 +38,8 @@ Item {
     Connections {
         target: all.engine.programs
         function onByNameChanged() {
+            // (the letters to go to are gone, and "Move to…" comes or goes)
+            all.page.closePop();
             list.currentKey = list.lines.firstKey();
             list.glideTo(0, false);
             all.jumped = "";
@@ -106,6 +108,9 @@ Item {
         onCurrentKeyChanged: if (!all.page.fieldLive) {
             all.jumped = lines.groupAt(lines.rowOf(currentKey));
         }
+        // (the first arrow from the search field: it still had the keyboard when the key changed, and a letter with one program
+        // is left at once)
+        onWent: key => all.jumped = lines.groupAt(lines.rowOf(key))
 
         Connections {
             target: list.view

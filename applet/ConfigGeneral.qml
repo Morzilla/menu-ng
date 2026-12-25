@@ -179,10 +179,12 @@ KCM.SimpleKCM {
                     onActivated: index => root.cfg_byName = index === 1
                 }
             }
-            Line {}
+            // (by name there is only one order; a row that is off would be hard to read on dark glass)
+            Line {
+                visible: !root.cfg_byName
+            }
             Row {
-                // (by name there is only one order)
-                enabled: !root.cfg_byName
+                visible: !root.cfg_byName
                 title: Words.t("Order of the programs", "Ordine dei programmi")
                 note: Words.t("In each group", "In ogni gruppo")
                 QQC2.ComboBox {
