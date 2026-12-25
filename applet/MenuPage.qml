@@ -4,7 +4,7 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 
-// The whole menu: the head with the search, the page under it, the groups on the right, and the menus over them. Here is what they
+// The whole menu: the head with the search, the page under it, the groups on the left, and the menus over them. Here is what they
 // have in common: where one is, and the keyboard.
 
 import QtQuick
@@ -33,7 +33,7 @@ FocusScope {
     readonly property SearchField field: head.field
     readonly property bool searching: field.text.length > 0
     readonly property bool fieldLive: field.live && !pop
-    // What is chosen on the right: "home", a group of the programs, or nothing while searching
+    // What is chosen on the left: "home", a group of the programs, or nothing while searching
     readonly property string group: searching ? "" : view === "home" ? "home" : programsLoader.item?.group ?? ""
     readonly property bool powerOpen: powerLoader.item?.open ?? false
     // The program whose menu is open
@@ -354,17 +354,6 @@ FocusScope {
             }
             return;
         }
-        if (Navigator.isInside(own, head)) {
-            // The lock and the way out: the search on their left, the groups under them
-            const beside = dx !== 0 ? Navigator.nearest(own, head.buttons, dx, 0) : null;
-            const under = dy > 0 ? Navigator.nearest(own, sideColumn, 0, 1) ?? Navigator.inOrder(main)[0] : null;
-            if (beside || under) {
-                focusOn(beside ?? under);
-            } else if (dx < 0) {
-                field.take();
-            }
-            return;
-        }
         const inMain = Navigator.isInside(own, main);
         let next = null;
         if (list && dy !== 0) {
@@ -377,13 +366,11 @@ FocusScope {
             inner.forceActiveFocus(Qt.TabFocusReason);
             return;
         }
-        if (!next && dx > 0 && inMain) {
+        if (!next && dx < 0 && inMain) {
             // (to the group one is in, not to the one that happens to be at the same height)
             next = Navigator.buttons(sideColumn).find(b => b.held) ?? Navigator.nearest(own, sideColumn, dx, 0);
-        } else if (!next && dx < 0 && !inMain) {
+        } else if (!next && dx > 0 && !inMain) {
             next = backToPage(own);
-        } else if (!next && dy < 0 && !inMain) {
-            next = Navigator.nearest(own, head.buttons, 0, -1);
         }
         if (next) {
             focusOn(next);
@@ -395,7 +382,7 @@ FocusScope {
     // From the groups to the page: in a list to the thing chosen there, else to what is at the same height
     function backToPage(own: Item): Item {
         const list = shownList();
-        return (list ? list.buttonOf(list.currentKey) : null) ?? Navigator.nearest(own, main, -1, 0);
+        return (list ? list.buttonOf(list.currentKey) : null) ?? Navigator.nearest(own, main, 1, 0);
     }
 
     function tab(step: int) {
@@ -403,7 +390,7 @@ FocusScope {
             move(0, step);
             return;
         }
-        const areas = Navigator.areas(head).concat(Navigator.areas(main), Navigator.areas(sideColumn));
+        const areas = Navigator.areas(main).concat(Navigator.areas(sideColumn));
         const item = root.Window.activeFocusItem;
         let at = areas.findIndex(a => Navigator.isInside(item, a));
         at += step;
@@ -662,7 +649,7 @@ FocusScope {
     Head {
         id: head
         anchors.left: main.left
-        anchors.right: sideColumn.right
+        anchors.right: main.right
         y: Look.px(18) - root.edgeTop
         page: root
         engine: root.engine
@@ -671,21 +658,22 @@ FocusScope {
 
     SideColumn {
         id: sideColumn
-        anchors.right: parent.right
-        anchors.rightMargin: Look.px(20) - root.edgeRight
-        anchors.top: main.top
-        anchors.bottom: main.bottom
-        width: Look.px(196)
+        anchors.left: parent.left
+        anchors.leftMargin: Look.px(16) - root.edgeLeft
+        anchors.top: head.top
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: Look.px(12) - root.edgeBottom
+        width: Look.px(200)
         page: root
         engine: root.engine
     }
 
     Item {
         id: main
-        anchors.left: parent.left
-        anchors.leftMargin: Look.px(20) - root.edgeLeft
-        anchors.right: sideColumn.left
-        anchors.rightMargin: Look.px(24)
+        anchors.left: sideColumn.right
+        anchors.leftMargin: Look.px(24)
+        anchors.right: parent.right
+        anchors.rightMargin: Look.px(20) - root.edgeRight
         anchors.top: head.bottom
         anchors.topMargin: Look.px(16)
         anchors.bottom: parent.bottom
@@ -809,10 +797,10 @@ FocusScope {
         sourceComponent: PowerCard {
             page: root
             parent: root
-            // (under its button)
-            x: root.width + root.edgeRight - width - Look.px(16)
-            y: head.y + head.height + Look.px(6)
-            transformOrigin: Item.TopRight
+            // (over its button)
+            x: sideColumn.x
+            y: sideColumn.y + sideColumn.foot.y - height - Look.px(6)
+            transformOrigin: Item.BottomRight
         }
     }
 }

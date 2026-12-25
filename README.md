@@ -6,7 +6,7 @@
 
 An application menu for KDE Plasma 6: pinned programs, the last files, every program once in plain groups with a
 plain description, and one search for programs, files, folders and settings. The first page has the last files, the
-last of them as a large cover, and the pinned programs; the groups are on the right. It sits beside Kickoff and shares its favourites.
+last of them as a large cover, and the pinned programs; the groups are on the left, with the user, the lock and the way out under them. It sits beside Kickoff and shares its favourites.
 
 It knows Dolphin NG and Settings NG and uses them where they are installed; without them it opens KDE's own.
 
