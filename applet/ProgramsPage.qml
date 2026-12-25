@@ -34,6 +34,23 @@ Item {
         }
     }
 
+    // Arranged in the other way: from the top
+    Connections {
+        target: all.engine.programs
+        function onByNameChanged() {
+            list.currentKey = list.lines.firstKey();
+            list.glideTo(0, false);
+            all.jumped = "";
+        }
+    }
+
+    LetterPicker {
+        id: picker
+        parent: all.page
+        page: all.page
+        over: all
+    }
+
     RowLayout {
         id: title
         y: 0
@@ -47,6 +64,10 @@ Item {
             font.weight: Font.DemiBold
             Accessible.role: Accessible.Heading
             Accessible.name: text
+        }
+        OrderSwitch {
+            Layout.rightMargin: Look.px(8)
+            engine: all.engine
         }
         Label {
             Layout.rightMargin: Look.px(4)
@@ -65,6 +86,8 @@ Item {
         page: all.page
         lines: all.engine.programs.lines
         sticky: true
+        letters: all.engine.programs.byName
+        onLettersWanted: all.page.openPop(picker)
         currentKey: all.engine.programs.lines.firstKey()
         onActivated: (key, cell) => {
             if (key === "technical") {

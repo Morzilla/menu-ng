@@ -18,12 +18,14 @@ KCM.SimpleKCM {
     property alias cfg_pinnedColumns: columns.value
     property alias cfg_showFiles: files.checked
     property bool cfg_mostUsedFirst
+    property bool cfg_byName
 
     // (the dialog also hands over what has no control here)
     property string cfg_iconDefault
     property int cfg_pinnedColumnsDefault
     property bool cfg_showFilesDefault
     property bool cfg_mostUsedFirstDefault
+    property bool cfg_byNameDefault
     property int cfg_sizedFor
     property int cfg_sizedForDefault
     property var cfg_favorites
@@ -169,6 +171,18 @@ KCM.SimpleKCM {
             }
             Line {}
             Row {
+                title: Words.t("Programs arranged", "Programmi disposti")
+                QQC2.ComboBox {
+                    model: [Words.t("By category", "Per categoria"), Words.t("By name, A to Z", "Per nome, dalla A alla Z")]
+                    currentIndex: root.cfg_byName ? 1 : 0
+                    Accessible.name: Words.t("How the programs are arranged", "Come sono disposti i programmi")
+                    onActivated: index => root.cfg_byName = index === 1
+                }
+            }
+            Line {}
+            Row {
+                // (by name there is only one order)
+                enabled: !root.cfg_byName
                 title: Words.t("Order of the programs", "Ordine dei programmi")
                 note: Words.t("In each group", "In ogni gruppo")
                 QQC2.ComboBox {

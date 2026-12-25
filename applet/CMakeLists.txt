@@ -22,12 +22,16 @@ plasma_add_applet(org.morzilla.ngmenu
         HomePage.qml
         IconButton.qml
         Label.qml
+        LetterGrid.qml
+        LetterHeading.qml
+        LetterPicker.qml
         LineCell.qml
         LinesView.qml
         Look.qml
         MenuData.qml
         MenuPage.qml
         NavButton.qml
+        OrderSwitch.qml
         PanelButton.qml
         Pill.qml
         PinnedCell.qml
@@ -57,6 +61,7 @@ plasma_add_applet(org.morzilla.ngmenu
         ${engine}/filefacts.cpp ${engine}/filefacts.h
         ${engine}/glass.cpp ${engine}/glass.h
         ${engine}/iconlook.cpp ${engine}/iconlook.h
+        ${engine}/letters.cpp ${engine}/letters.h
         ${engine}/lines.cpp ${engine}/lines.h
         ${engine}/menuengine.cpp ${engine}/menuengine.h
         ${engine}/open.cpp ${engine}/open.h

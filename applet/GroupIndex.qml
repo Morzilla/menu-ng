@@ -35,11 +35,23 @@ Item {
 
         Repeater {
             id: entries
-            model: index.engine.programs.groups
+            model: index.engine.programs.byName ? null : index.engine.programs.groups
 
             Entry {
                 required property bool technical
                 spaceOver: technical ? Math.max(Look.px(9), index.spare) : 0
+            }
+        }
+
+        // By name: the letters that have programs
+        LetterGrid {
+            width: parent.width
+            page: index.page
+            letters: index.engine.programs.letters.filter(letter => letter.total > 0)
+            onReached: cell => {
+                if (scroller.overflows && !over.hovered) {
+                    scroller.reveal(cell);
+                }
             }
         }
     }

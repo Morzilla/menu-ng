@@ -25,6 +25,8 @@ Item {
     property string currentKey
     // The title of the group at the top stays while its programs go by
     property bool sticky: false
+    // The titles are letters: a click on one asks for all of them
+    property bool letters: false
     readonly property real trayEdge: Look.px(7)
     readonly property bool navArea: true
     readonly property string topGroup: view.topGroup
@@ -34,6 +36,7 @@ Item {
     signal menuWanted(var cell, Item item)
     signal toolWanted(var cell)
     signal moreWanted(string group)
+    signal lettersWanted
 
     function buttonOf(key: string): Item {
         const item = view.itemAtIndex(lines.rowOf(key));
@@ -178,6 +181,8 @@ Item {
         }
 
         anchors.fill: parent
+        // (the lines that have gone out at the top must not be pressed through the title, where the switch is)
+        clip: true
         contentHeight: rows.implicitHeight
         boundsBehavior: Flickable.StopAtBounds
         interactive: contentHeight > height
@@ -309,6 +314,12 @@ Item {
                         font.weight: Font.DemiBold
                         Accessible.role: Accessible.Heading
                         Accessible.name: text
+                    }
+                    LetterHeading {
+                        visible: root.letters
+                        anchors.bottom: parent.bottom
+                        anchors.bottomMargin: Look.px(2)
+                        onClicked: root.lettersWanted()
                     }
                     TextLink {
                         id: more
@@ -481,6 +492,12 @@ Item {
         width: parent.width
         height: stuck.height
         clip: view.pushed < 0
+        LetterHeading {
+            visible: root.letters && view.under
+            y: view.pushed + Look.px(2)
+            Accessible.ignored: true
+            onClicked: root.lettersWanted()
+        }
         Label {
             id: stuck
             visible: view.under

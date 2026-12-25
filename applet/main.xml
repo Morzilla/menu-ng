@@ -30,6 +30,10 @@
             <label>The drawing of the menu for which the size of its window was kept: after a change of the drawing the old size is not used.</label>
             <default>0</default>
         </entry>
+        <entry name="byName" type="Bool">
+            <label>The programs in one list by name, under their letters. Off: in groups, by category.</label>
+            <default>false</default>
+        </entry>
         <entry name="favorites" type="StringList">
             <label>What is pinned the first time, when Plasma knows no favourites yet.</label>
             <default>preferred://browser,org.kde.kontact.desktop,systemsettings.desktop,org.kde.dolphin.desktop,org.kde.discover.desktop</default>
