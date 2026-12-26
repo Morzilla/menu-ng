@@ -15,7 +15,7 @@ KCM.SimpleKCM {
     id: root
 
     property string cfg_icon
-    property alias cfg_pinnedColumns: columns.value
+    property int cfg_pinnedColumns
     property alias cfg_showFiles: files.checked
     property bool cfg_mostUsedFirst
     property bool cfg_byName
@@ -162,11 +162,12 @@ KCM.SimpleKCM {
         Tray {
             Row {
                 title: Words.t("Pinned programs side by side", "Programmi fissati per riga")
-                QQC2.SpinBox {
-                    id: columns
-                    from: 3
-                    to: 6
+                QQC2.ComboBox {
+                    // (first as many as fit, then 3 to 12)
+                    model: [Words.t("As many as fit", "Quanti ne stanno")].concat(Array.from({length: 10}, (_, i) => String(i + 3)))
+                    currentIndex: root.cfg_pinnedColumns < 3 ? 0 : root.cfg_pinnedColumns - 2
                     Accessible.name: parent.title
+                    onActivated: index => root.cfg_pinnedColumns = index === 0 ? 0 : index + 2
                 }
             }
             Line {}

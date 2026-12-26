@@ -17,8 +17,11 @@ Item {
     required property MenuEngine engine
 
     property bool navArea: true
-    // (never so many that a name has no room)
-    readonly property int columns: Math.max(2, Math.min(Plasmoid.configuration.pinnedColumns, Math.floor(width / Look.px(82))))
+    // As many as fit (0), five at the size the menu was drawn, more as it is made wider. Or a number of one's own, but never
+    // so many that a name has no room
+    readonly property int most: 12
+    readonly property int wanted: Plasmoid.configuration.pinnedColumns
+    readonly property int columns: wanted < 3 ? Math.max(3, Math.min(most, Math.floor(width / Look.px(108)))) : Math.max(2, Math.min(wanted, Math.floor(width / Look.px(82))))
     // As high as the tray it is on: with few programs, or nothing else on the page, they are larger
     property real room: 0
     readonly property int rows: Math.max(1, Math.ceil(engine.pinned.count / columns))

@@ -13,10 +13,10 @@
             <default>ng:grid</default>
         </entry>
         <entry name="pinnedColumns" type="Int">
-            <label>How many pinned programs side by side.</label>
-            <default>5</default>
-            <min>3</min>
-            <max>6</max>
+            <label>How many pinned programs side by side, from 3 to 12. 0: as many as the width of the menu has room for.</label>
+            <default>0</default>
+            <min>0</min>
+            <max>12</max>
         </entry>
         <entry name="showFiles" type="Bool">
             <label>Show the last files on the first page. Privacy: off, they are not asked for at all, nor in the menu of a program.</label>
