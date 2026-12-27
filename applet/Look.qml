@@ -55,11 +55,21 @@ Item {
     readonly property color hover: dark ? near(13, 1, 0.92, 0.13) : near(14, 0.76, 0.7, 0.16)
     readonly property color line: dark ? near(13, 1, 0.92, 0.14) : near(12, 0.37, 0.37, 0.18)
     readonly property color keyGround: dark ? near(20, 0.5, 0.1, 0.4) : Qt.rgba(1, 1, 1, 0.5)
-    // What is chosen, or what Enter opens. On dark glass it can only be a little lighter than its ground, or its text could
-    // not be read over a white window: a thin rim helps. With the keyboard on it, it has a stronger edge
-    readonly property color chosen: dark ? near(12, 0.95, 0.73, 0.25) : near(12, 0.75, 0.64, 0.22)
+    // What is chosen, or what Enter opens: from the accent to the second colour across it, as Breeze NG paints every
+    // selection (Helper::auroraSelection and auroraSecondOf in its breezehelper.cpp: the same numbers). On dark glass it
+    // can only be a little lighter than its ground, or its text could not be read over a white window: a thin rim helps.
+    // With the keyboard on it, it has a stronger edge
+    readonly property real chosenStrength: base.hslSaturation < 0.15 ? base.hslSaturation : Math.min(0.9, Math.max(0.55, base.hslSaturation * 1.3))
+    readonly property real chosenHueEnd: {
+        const apart = Math.abs(ThemeAccent.secondHue - hue);
+        // (one too close to the accent would show no gradient)
+        return ThemeAccent.secondHue >= 0 && Math.min(apart, 1 - apart) > 0.05 ? ThemeAccent.secondHue : (hue + 0.17) % 1;
+    }
+    readonly property color chosen: chosenOf(hue)
+    readonly property color chosenEnd: chosenOf(chosenHueEnd)
     // (a pill that is on lies among others that are brighter than the ground: on light glass it needs more than a shade)
-    readonly property color pillOn: dark ? chosen : near(14, 0.75, 0.62, 0.4)
+    readonly property color pillOn: dark ? chosen : Qt.hsla(hue, chosenStrength, 0.62, 0.4)
+    readonly property color pillOnEnd: dark ? chosenEnd : Qt.hsla(chosenHueEnd, chosenStrength, 0.62, 0.4)
     readonly property color chosenRim: dark ? near(13, 1, 0.93, 0.18) : Qt.rgba(1, 1, 1, 0.4)
     readonly property color chosenEdge: Qt.alpha(accent, dark ? 0.85 : 0.75)
     // Cards over the page: nearly opaque, or what is under them could be read through them
@@ -85,6 +95,10 @@ Item {
 
     function near(degrees: real, saturation: real, lightness: real, alpha: real): color {
         return Qt.hsla((hue + turnOf(hue) * degrees / 360 + 1) % 1, strength > 0 ? saturation : 0, lightness, alpha);
+    }
+
+    function chosenOf(hue: real): color {
+        return Qt.hsla(hue, chosenStrength, dark ? 0.66 : 0.52, ThemeAccent.full ? 0.5 : dark ? 0.34 : 0.26);
     }
 
     // The two ends of a gradient in the accent. (The button in the panel asks for its own: there the colours are others)

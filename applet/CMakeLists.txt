@@ -75,6 +75,7 @@ plasma_add_applet(org.morzilla.ngmenu
         ${engine}/search.cpp ${engine}/search.h
         ${engine}/session.cpp ${engine}/session.h
         ${engine}/settingspages.cpp ${engine}/settingspages.h
+        ${engine}/themeaccent.cpp ${engine}/themeaccent.h
         ${engine}/usage.cpp ${engine}/usage.h
         ${engine}/windowshape.cpp ${engine}/windowshape.h
         ${engine}/words.cpp ${engine}/words.h

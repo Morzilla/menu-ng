@@ -38,7 +38,8 @@ NavButton {
         anchors.fill: parent
         z: -1
         visible: pill.on && !pill.selected
-        color: Look.pillOn
+        from: Look.pillOn
+        to: Look.pillOnEnd
         border.width: 1
         border.color: Look.dark ? Look.rim : Qt.alpha(Look.accent, 0.5)
         radius: pill.corner

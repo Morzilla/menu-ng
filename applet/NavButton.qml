@@ -68,9 +68,9 @@ T.AbstractButton {
         Rectangle {
             anchors.fill: parent
             radius: Math.min(button.corner, height / 2)
-            color: button.held && !button.selected ? Look.chosen : button.pointed && !button.selected ? (button.raised ? Look.chosen : Look.hover) : button.raised ? Look.control : "transparent"
-            border.width: button.lined || button.held ? 1 : 0
-            border.color: button.held ? Look.chosenRim : Look.dark ? Look.line : Look.rim
+            color: button.pointed && !button.selected && !button.held ? (button.raised ? Look.chosen : Look.hover) : button.raised ? Look.control : "transparent"
+            border.width: button.lined ? 1 : 0
+            border.color: Look.dark ? Look.line : Look.rim
 
             Behavior on color {
                 ColorAnimation {
@@ -80,7 +80,7 @@ T.AbstractButton {
         }
         Loader {
             anchors.fill: parent
-            active: button.selected
+            active: button.selected || button.held
             sourceComponent: Selection {
                 radius: Math.min(button.corner, height / 2)
                 edged: button.activeFocus
