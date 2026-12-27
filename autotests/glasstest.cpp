@@ -40,6 +40,15 @@ private Q_SLOTS:
         }
     }
 
+    // From one colour on the left to the other on the right, their covers too
+    void twoColours()
+    {
+        const QImage image = GlassLight::drawn({200, 10}, QColor(20, 40, 200, 200), {}, 0, QColor(200, 40, 20, 100));
+        QVERIFY(std::abs(image.pixelColor(0, 5).blue() - 200) < 4 && std::abs(image.pixelColor(0, 5).alpha() - 200) < 2);
+        QVERIFY(std::abs(image.pixelColor(199, 5).red() - 200) < 4 && std::abs(image.pixelColor(199, 5).alpha() - 100) < 2);
+        QVERIFY(std::abs(image.pixelColor(100, 5).alpha() - 150) < 2);
+    }
+
     // Never a colour stronger than its cover, whatever the grain adds: the screen would show it as a bright point
     void grain()
     {

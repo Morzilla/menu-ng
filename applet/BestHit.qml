@@ -109,11 +109,11 @@ NavButton {
                 orientation: Gradient.Horizontal
                 GradientStop {
                     position: 0
-                    color: Look.dark ? Qt.hsla(Look.hue, Look.strength, 0.44, 1) : Qt.hsla(Look.hue, Look.strength, 0.75, 1)
+                    color: Look.dark ? Look.plateFirst : Qt.hsla(Look.hue, Look.strength, 0.75, 1)
                 }
                 GradientStop {
                     position: 1
-                    color: Look.dark ? Qt.hsla((Look.hue + 0.12) % 1, Look.strength * 0.6, 0.48, 1) : Qt.hsla((Look.hue + 0.12) % 1, Look.strength, 0.8, 1)
+                    color: Look.dark ? Look.plateSecond : Qt.hsla(Look.secondHue, Look.strength, 0.8, 1)
                 }
             }
             RowLayout {

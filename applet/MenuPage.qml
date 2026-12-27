@@ -624,6 +624,8 @@ FocusScope {
         zoom: Look.zoom
         // (the ground of the style is not painted then: it is added here)
         ground: roundWindow.active ? Look.over(Look.veil, shape.ground) : Look.veil
+        groundEnd: roundWindow.active ? Look.over(Look.veilEnd, shape.ground) : Look.veilEnd
+        mirrored: ThemeAccent.accentRight
         sky: Look.sky
         glow: Look.glow
         dusk: Look.dusk

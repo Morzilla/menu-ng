@@ -35,6 +35,11 @@ bool ThemeAccent::full() const
     return m_full;
 }
 
+bool ThemeAccent::accentRight() const
+{
+    return m_accentRight;
+}
+
 void ThemeAccent::read()
 {
     const auto config = KSharedConfig::openConfig(u"breezengrc"_s);
@@ -43,6 +48,7 @@ void ThemeAccent::read()
     const QColor second(common.readEntry("AuroraSecondAccent", QString()));
     m_secondHue = second.isValid() ? second.hslHueF() : -1;
     m_full = common.readEntry("AuroraFullSelection", false);
+    m_accentRight = common.readEntry("AuroraAccentRight", false);
     Q_EMIT changed();
 }
 }

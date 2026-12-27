@@ -90,11 +90,11 @@ Item {
                 gradient: Gradient {
                     GradientStop {
                         position: 0
-                        color: Look.near(2, 0.5, 0.5, 1)
+                        color: Look.plateFirst
                     }
                     GradientStop {
                         position: 1
-                        color: Look.near(50, 0.42, 0.5, 1)
+                        color: Look.plateSecond
                     }
                 }
                 Label {

@@ -54,7 +54,8 @@ Item {
         // (as much as the engine looks at)
         maximumLength: 300
         color: Look.ink
-        selectionColor: Look.first
+        // (white on it can be read: what is only for drawings is too light)
+        selectionColor: Look.plateFirst
         selectedTextColor: "white"
         selectByMouse: true
         font.family: Look.family
