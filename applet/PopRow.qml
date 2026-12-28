@@ -28,7 +28,7 @@ NavButton {
             Layout.leftMargin: Look.px(11)
             size: 17
             symbol: row.symbol
-            color: row.selected ? Look.ink : row.pointed || row.emphasis ? Look.accent : Look.soft
+            color: row.selected ? Look.chosenInk : row.pointed || row.emphasis ? Look.accent : Look.soft
             fallback: "application-menu-symbolic"
         }
         Label {
@@ -36,12 +36,14 @@ NavButton {
             Layout.fillWidth: true
             Layout.rightMargin: Look.px(10)
             text: row.text
+            color: row.letters
             font.weight: row.emphasis ? Font.DemiBold : Font.Normal
         }
         Glyph {
             Layout.rightMargin: Look.px(11)
             visible: row.tailSymbol.length > 0
             symbol: row.tailSymbol
+            color: row.letters
             size: 14
         }
     }

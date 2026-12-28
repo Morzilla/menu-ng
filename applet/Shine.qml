@@ -4,7 +4,7 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 
-// The light along the upper edge of a tray or a tile, gone where the corners begin.
+// The light along the upper edge of a tile, gone where the corners begin.
 
 import QtQuick
 

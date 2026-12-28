@@ -12,7 +12,7 @@ NavButton {
 
     property string symbol
     property string tailSymbol
-    property color ink: selected ? Look.ink : Look.accent
+    property color ink: selected ? Look.chosenInk : Look.accent
 
     implicitHeight: Look.px(28)
     implicitWidth: Math.ceil(row.implicitWidth) + leftPadding + rightPadding

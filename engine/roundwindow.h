@@ -35,6 +35,8 @@ class RoundWindow : public QQuickItem
     Q_PROPERTY(qreal blur MEMBER m_blur NOTIFY wanted)
     Q_PROPERTY(qreal drop MEMBER m_drop NOTIFY wanted)
     Q_PROPERTY(bool active READ active NOTIFY activeChanged)
+    /** What lies behind the window is blurred. Where it is not, glass would show it sharp. */
+    Q_PROPERTY(bool blurred READ blurred NOTIFY blurredChanged)
     /** The shape, in the window. On a side that touches the panel or the screen it goes on beyond the edge: no corners there. */
     Q_PROPERTY(QRectF outline READ outline NOTIFY outlineChanged)
 
@@ -43,6 +45,7 @@ public:
     ~RoundWindow() override;
 
     bool active() const;
+    bool blurred() const;
     QRectF outline() const;
 
     static QRectF outlineOf(QSizeF window, Qt::Edges borders, qreal radius);
@@ -54,6 +57,7 @@ public:
 Q_SIGNALS:
     void wanted();
     void activeChanged();
+    void blurredChanged();
     void outlineChanged();
 
 protected:
@@ -76,4 +80,5 @@ private:
     qreal m_radius = 0;
     qreal m_blur = 0;
     qreal m_drop = 0;
+    bool m_blurred = true;
 };

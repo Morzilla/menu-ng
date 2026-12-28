@@ -56,6 +56,7 @@ plasma_add_applet(org.morzilla.ngmenu
         config.qml
         Navigator.js
     CPP_SOURCES
+        ${engine}/auroralights.h
         ${engine}/cover.cpp ${engine}/cover.h
         ${engine}/drawings.cpp ${engine}/drawings.h
         ${engine}/filefacts.cpp ${engine}/filefacts.h

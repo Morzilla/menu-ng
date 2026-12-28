@@ -26,6 +26,6 @@ Rectangle {
             color: selection.to
         }
     }
-    border.width: edged ? Math.max(1, Look.px(1.5)) : 1
-    border.color: edged ? Look.chosenEdge : Look.chosenRim
+    border.width: edged ? Math.max(1, Look.px(1.5)) : 0
+    border.color: Look.chosenEdge
 }

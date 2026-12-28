@@ -80,6 +80,7 @@ NavButton {
             height: Look.px(18)
             horizontalAlignment: Text.AlignHCenter
             text: cell.name
+            color: cell.letters
             font.pixelSize: Look.px(12.5)
         }
         Grid {

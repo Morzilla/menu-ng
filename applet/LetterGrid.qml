@@ -58,6 +58,7 @@ Grid {
 
             contentItem: Label {
                 text: cell.text
+                color: cell.letters
                 horizontalAlignment: Text.AlignHCenter
                 font.pixelSize: Look.px(grid.textSize)
                 font.weight: cell.here ? Font.DemiBold : Font.Normal

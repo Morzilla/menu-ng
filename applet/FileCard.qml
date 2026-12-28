@@ -157,6 +157,7 @@ NavButton {
                 y: Look.px(9) + Math.round((parent.height - Look.px(80)) / 5)
                 height: Look.px(18)
                 text: card.name
+                color: card.letters
                 font.weight: Font.DemiBold
                 // (the end stays too: it says what kind of file it is)
                 elide: Text.ElideMiddle
@@ -167,7 +168,7 @@ NavButton {
                 anchors.top: title.bottom
                 height: Look.px(17)
                 small: true
-                color: card.selected ? Look.ink : Look.soft
+                color: card.selected ? Look.chosenInk : Look.soft
                 text: card.details
             }
         }

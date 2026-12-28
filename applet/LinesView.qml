@@ -434,13 +434,14 @@ Item {
                                 Label {
                                     width: parent.width
                                     text: entry.title
+                                    color: card.letters
                                     font.weight: Font.DemiBold
                                 }
                                 Label {
                                     id: note
                                     width: parent.width
                                     small: true
-                                    color: card.selected ? Look.ink : Look.soft
+                                    color: card.selected ? Look.chosenInk : Look.soft
                                     text: Words.t("Logs, tests and diagnosis: seldom needed", "Registri, prove e diagnosi: servono di rado")
                                 }
                             }
@@ -450,7 +451,7 @@ Item {
                                 anchors.rightMargin: Look.px(11)
                                 anchors.verticalCenter: parent.verticalCenter
                                 small: true
-                                color: card.selected ? Look.ink : Look.soft
+                                color: card.selected ? Look.chosenInk : Look.soft
                                 text: Look.programs(entry.total)
                             }
                             Glyph {
@@ -490,13 +491,13 @@ Item {
                             Glyph {
                                 anchors.verticalCenter: parent.verticalCenter
                                 symbol: "ng:dolphin"
-                                color: deep.selected ? Look.ink : Look.accent
+                                color: deep.selected ? Look.chosenInk : Look.accent
                             }
                             Label {
                                 anchors.verticalCenter: parent.verticalCenter
                                 width: deep.width - Look.px(50)
                                 text: deep.text
-                                color: deep.selected ? Look.ink : Look.accent
+                                color: deep.selected ? Look.chosenInk : Look.accent
                             }
                         }
                         Component.onCompleted: root.page.takeBack(deep, root)

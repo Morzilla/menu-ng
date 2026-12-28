@@ -22,6 +22,4 @@ Rectangle {
             color: Look.trayFoot
         }
     }
-
-    Shine {}
 }

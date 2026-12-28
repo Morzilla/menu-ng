@@ -90,13 +90,14 @@ PopCard {
                         Label {
                             width: parent.width
                             text: entry.modelData.text
+                            color: big.letters
                             font.weight: Font.DemiBold
                         }
                         Label {
                             width: parent.width
                             visible: text.length > 0
                             small: true
-                            color: Look.ink
+                            color: big.letters
                             text: entry.modelData.subtitle ?? ""
                         }
                     }

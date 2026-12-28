@@ -257,13 +257,14 @@ Item {
                                 size: 15
                                 glyph: 15
                                 bare: true
-                                ink: often.selected ? Look.ink : Look.accent
+                                ink: often.selected ? Look.chosenInk : Look.accent
                                 icon: often.drawing
                             }
                             Label {
                                 Layout.fillWidth: true
                                 Layout.rightMargin: Look.px(12)
                                 text: often.name
+                                color: often.letters
                                 font.pixelSize: Look.px(12.5)
                             }
                         }
@@ -377,7 +378,7 @@ Item {
                                 id: usedNote
                                 width: parent.width
                                 small: true
-                                color: used.selected ? Look.ink : Look.soft
+                                color: used.selected ? Look.chosenInk : Look.soft
                                 text: used.subtitle
                             }
                         }

@@ -98,20 +98,21 @@ Item {
                     Layout.leftMargin: Look.px(12)
                     size: 17
                     symbol: entry.icon
-                    color: entry.here || button.pointed ? Look.accent : button.selected ? Look.ink : Look.soft
+                    color: entry.here ? Look.chosenInk : button.pointed ? Look.accent : button.selected ? Look.chosenInk : Look.soft
                 }
                 Label {
                     id: title
                     Layout.fillWidth: true
                     Layout.rightMargin: -Look.px(10)
                     text: entry.title
+                    color: button.letters
                     font.weight: entry.here ? Font.DemiBold : Font.Normal
                 }
                 Label {
                     Layout.rightMargin: Look.px(12)
                     visible: entry.total > 0
                     small: true
-                    color: entry.here || button.selected ? Look.ink : Look.soft
+                    color: entry.here || button.selected ? Look.chosenInk : Look.soft
                     text: entry.total
                 }
             }

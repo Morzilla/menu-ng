@@ -28,7 +28,7 @@ Item {
         color: Look.control
         border.width: 1
         // (where the keyboard is, the caret says; a bright ring around it would be the first thing one sees)
-        border.color: field.live ? Qt.tint(Look.line, Qt.alpha(Look.accent, 0.12)) : Look.line
+        border.color: field.live ? Qt.tint(Look.keyRim, Qt.alpha(Look.accent, 0.12)) : Look.keyRim
     }
 
     Glyph {

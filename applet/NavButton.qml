@@ -34,6 +34,8 @@ T.AbstractButton {
     property bool held: false
     readonly property bool selected: activeFocus || suggested
     readonly property bool pointed: hovered && enabled
+    // Of the letters and the drawings on it
+    readonly property color letters: selected || held ? Look.chosenInk : Look.ink
 
     signal menuWanted
 
@@ -68,9 +70,9 @@ T.AbstractButton {
         Rectangle {
             anchors.fill: parent
             radius: Math.min(button.corner, height / 2)
-            color: button.pointed && !button.selected && !button.held ? (button.raised ? Look.chosen : Look.hover) : button.raised ? Look.control : "transparent"
+            color: button.pointed && !button.selected && !button.held ? (button.raised ? Look.keyHover : Look.hover) : button.raised ? Look.key : "transparent"
             border.width: button.lined ? 1 : 0
-            border.color: Look.dark ? Look.line : Look.rim
+            border.color: Look.keyRim
 
             Behavior on color {
                 ColorAnimation {

@@ -19,31 +19,6 @@ Item {
     readonly property var session: engine.session
     readonly property alias foot: foot
 
-    Rectangle {
-        x: parent.width + Look.px(12)
-        y: Look.px(4)
-        width: 1
-        height: parent.height - 2 * y
-        gradient: Gradient {
-            GradientStop {
-                position: 0
-                color: Qt.alpha(Look.line, 0)
-            }
-            GradientStop {
-                position: 0.12
-                color: Look.line
-            }
-            GradientStop {
-                position: 0.88
-                color: Look.line
-            }
-            GradientStop {
-                position: 1
-                color: Qt.alpha(Look.line, 0)
-            }
-        }
-    }
-
     Item {
         id: middle
         property bool navArea: true

@@ -621,14 +621,36 @@ FocusScope {
         height: root.whole.height
         // (a round corner larger than the window's would leave a gap, a smaller one would stick out)
         radius: root.corner
-        zoom: Look.zoom
-        // (the ground of the style is not painted then: it is added here)
-        ground: roundWindow.active ? Look.over(Look.veil, shape.ground) : Look.veil
-        groundEnd: roundWindow.active ? Look.over(Look.veilEnd, shape.ground) : Look.veilEnd
+        // (the style paints its own ground where the shape is its own: what is missing is added)
+        sheet: roundWindow.active ? Look.sheet : Qt.alpha(Look.sheet, Math.max(0, 1 - (1 - Look.cover) / Math.max(0.01, 1 - shape.ground.a)))
+        frost: Look.frostWash
+        tint: Look.tintWash
+        first: Look.lamp
+        second: Look.secondLamp
+        firstPower: Look.power * ThemeAccent.firstLight
+        secondPower: Look.power * ThemeAccent.secondLight
         mirrored: ThemeAccent.accentRight
-        sky: Look.sky
-        glow: Look.glow
-        dusk: Look.dusk
+        grain: Look.grain
+        dark: Look.dark
+        thickness: ThemeAccent.thickness
+        accent: Look.base
+        secondAccent: ThemeAccent.second
+
+        // The column of the groups: up to the edges of the window, or a card inside them (SidebarFlush)
+        readonly property real gap: ThemeAccent.flush ? 0 : 6
+        side: Qt.rect(gap, gap, sideColumn.x + sideColumn.width + Look.px(12) - x - 2 * gap, height - 2 * gap)
+        sideRadius: gap > 0 ? Math.max(0, radius - gap) : 0
+        sideCover: Look.sideCover
+        sideTop: Look.sideTop
+        sideFoot: Look.sideFoot
+        sideEdge: Look.sideEdge
+        relief: ThemeAccent.relief
+        reliefTint: Qt.alpha(Look.shine(Look.secondHue, Look.chosenStrength, Look.dark ? 0.66 : 0.52, 1), Look.dark ? 0.16 : 0.13)
+    }
+    Binding {
+        target: Look
+        property: "blurred"
+        value: !roundWindow.active || roundWindow.blurred
     }
     // The light along its edge
     Rectangle {
@@ -727,9 +749,9 @@ FocusScope {
             height: words.implicitHeight + Look.px(22)
             radius: Look.px(16)
             visible: text.length > 0
-            color: Look.popFirst
+            color: Look.pop
             border.width: 1
-            border.color: Look.rim
+            border.color: Look.popRim
 
             Glyph {
                 id: sign
