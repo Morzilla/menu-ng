@@ -34,22 +34,45 @@ Item {
         }
     }
 
+    // Arranged in the other way: from the top
+    Connections {
+        target: all.engine.programs
+        function onByNameChanged() {
+            // (the letters to go to are gone, and "Move to…" comes or goes)
+            all.page.closePop();
+            list.currentKey = list.lines.firstKey();
+            list.glideTo(0, false);
+            all.jumped = "";
+        }
+    }
+
+    LetterPicker {
+        id: picker
+        parent: all.page
+        page: all.page
+        over: all
+    }
+
     RowLayout {
         id: title
-        y: Look.px(10)
+        y: 0
         width: parent.width
-        height: Look.px(22)
+        height: Look.px(30)
         Label {
             Layout.fillWidth: true
-            Layout.leftMargin: Look.px(8)
+            Layout.leftMargin: Look.px(4)
             text: Words.t("All programs", "Tutti i programmi")
             font.pixelSize: Look.px(15)
             font.weight: Font.DemiBold
             Accessible.role: Accessible.Heading
             Accessible.name: text
         }
-        Label {
+        OrderSwitch {
             Layout.rightMargin: Look.px(8)
+            engine: all.engine
+        }
+        Label {
+            Layout.rightMargin: Look.px(4)
             small: true
             text: Look.programs(all.engine.programs.total)
         }
@@ -60,11 +83,13 @@ Item {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: title.bottom
-        anchors.topMargin: Look.px(6)
+        anchors.topMargin: Look.px(2)
         anchors.bottom: parent.bottom
         page: all.page
         lines: all.engine.programs.lines
         sticky: true
+        letters: all.engine.programs.byName
+        onLettersWanted: all.page.openPop(picker)
         currentKey: all.engine.programs.lines.firstKey()
         onActivated: (key, cell) => {
             if (key === "technical") {
@@ -83,6 +108,9 @@ Item {
         onCurrentKeyChanged: if (!all.page.fieldLive) {
             all.jumped = lines.groupAt(lines.rowOf(currentKey));
         }
+        // (the first arrow from the search field: it still had the keyboard when the key changed, and a letter with one program
+        // is left at once)
+        onWent: key => all.jumped = lines.groupAt(lines.rowOf(key))
 
         Connections {
             target: list.view

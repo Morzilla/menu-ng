@@ -7,17 +7,25 @@
 import QtQuick
 
 Rectangle {
-    border.width: 1
-    border.color: Look.selectedEdge
+    id: selection
+
+    // The keyboard is on it
+    property bool edged: false
+
+    property color from: Look.chosen
+    property color to: Look.chosenEnd
+
     gradient: Gradient {
         orientation: Gradient.Horizontal
         GradientStop {
             position: 0
-            color: Look.selectedFirst
+            color: selection.from
         }
         GradientStop {
             position: 1
-            color: Look.selectedSecond
+            color: selection.to
         }
     }
+    border.width: edged ? Math.max(1, Look.px(1.5)) : 0
+    border.color: Look.chosenEdge
 }

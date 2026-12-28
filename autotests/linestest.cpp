@@ -151,7 +151,7 @@ private Q_SLOTS:
         QSignalSpy removed(&model, &QAbstractItemModel::rowsRemoved);
 
         model.setLines(linesWith({{u"a3"_s, u"sistema"_s}}));
-        QCOMPARE(model.lines(), linesWith({{u"a3"_s, u"sistema"_s}}));
+        QCOMPARE(model.lines(), Ng::withEnds(linesWith({{u"a3"_s, u"sistema"_s}})));
         QCOMPARE(inserted.count(), 0);
         QCOMPARE(removed.count(), 1);
         QCOMPARE(changed.count(), 2); // the two titles with their numbers, and the row it is in now
@@ -162,16 +162,16 @@ private Q_SLOTS:
 
         // a group that comes, one that goes, and everything at once
         model.setLines(linesWith({{u"v1"_s, u"giochi"_s}}));
-        QCOMPARE(model.lines(), linesWith({{u"v1"_s, u"giochi"_s}}));
+        QCOMPARE(model.lines(), Ng::withEnds(linesWith({{u"v1"_s, u"giochi"_s}})));
         model.setLines(linesWith({{u"a1"_s, u"tecnici"_s}, {u"a2"_s, u"tecnici"_s}, {u"a3"_s, u"tecnici"_s}, {u"s1"_s, u"posta"_s}}));
         model.setLines(linesWith({}));
-        QCOMPARE(model.lines(), linesWith({}));
+        QCOMPARE(model.lines(), Ng::withEnds(linesWith({})));
 
         // groups in another order, as the search does
         QList<Ng::Line> turned = model.lines();
         std::ranges::reverse(turned);
         model.setLines(turned);
-        QCOMPARE(model.lines(), turned);
+        QCOMPARE(model.lines(), Ng::withEnds(turned));
     }
 
     void whereToGoWhenItLeaves()
@@ -202,6 +202,33 @@ private Q_SLOTS:
         QVERIFY(model.cell(u"none"_s).isEmpty());
         QCOMPARE(model.firstKey(), u"w1.desktop"_s);
         QCOMPARE(model.lastKey(), u"technical"_s);
+    }
+
+    // The glass under the rows of a title ends at the last of them, wherever that is by now
+    void last()
+    {
+        LinesModel model;
+        const auto lasts = [&model] {
+            QList<int> rows;
+            for (int row = 0; row < model.count(); ++row) {
+                if (model.data(model.index(row), LinesModel::LastRole).toBool()) {
+                    rows.append(row);
+                }
+            }
+            return rows;
+        };
+        const auto row = [](const char *kind, const char *group, const char *key) {
+            return Ng::Line{QString::fromLatin1(kind), QString::fromLatin1(group), {}, 1, false, {QVariantMap{{u"key"_s, QString::fromLatin1(key)}}}};
+        };
+        QList<Ng::Line> lines{row("header", "a", ""), row("row", "a", "1"), row("header", "b", ""), row("row", "b", "2"), row("child", "b", "3")};
+        model.setLines(lines);
+        QCOMPARE(lasts(), (QList<int>{1, 4}));
+        lines.insert(2, row("row", "a", "4"));
+        model.setLines(lines);
+        QCOMPARE(lasts(), (QList<int>{2, 5}));
+        lines.removeLast();
+        model.setLines(lines);
+        QCOMPARE(lasts(), (QList<int>{2, 4}));
     }
 };
 

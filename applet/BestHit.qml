@@ -20,9 +20,9 @@ NavButton {
     readonly property bool program: (cell.id ?? "").length > 0
     readonly property var search: lines.search
 
-    corner: Look.px(19)
+    corner: Look.px(22)
     text: cell.name ?? ""
-    raised: true
+    glass: true
     Accessible.description: cell.subtitle ?? ""
     hint: title.truncated ? text : ""
     hasMenu: program || file
@@ -72,13 +72,14 @@ NavButton {
             Label {
                 visible: best.answer
                 Layout.fillWidth: true
-                color: Look.ink
+                color: best.letters
                 text: best.search.text.trim().replace(/=$/, "") + " ="
             }
             Label {
                 id: title
                 Layout.fillWidth: true
-                text: best.answer ? best.text : best.search.mark(best.text, best.search.text, best.selected ? Look.ink : Look.accent, best.selected)
+                color: best.letters
+                text: best.answer ? best.text : best.search.mark(best.text, best.search.text, best.selected ? Look.chosenInk : Look.accent, best.selected)
                 textFormat: best.answer ? Text.PlainText : Text.StyledText
                 font.pixelSize: Look.px(best.answer ? 26 : 16)
                 font.weight: Font.DemiBold
@@ -88,8 +89,8 @@ NavButton {
                 visible: !best.answer && text.length > 0
                 small: true
                 font.pixelSize: Look.px(12.5)
-                color: best.selected ? Look.ink : Look.soft
-                text: best.search.mark(best.cell.subtitle ?? "", best.search.text, best.selected ? Look.ink : Look.accent, best.selected)
+                color: best.selected ? Look.chosenInk : Look.soft
+                text: best.search.mark(best.cell.subtitle ?? "", best.search.text, best.selected ? Look.chosenInk : Look.accent, best.selected)
                 textFormat: Text.StyledText
             }
         }
@@ -99,9 +100,9 @@ NavButton {
             Layout.preferredWidth: Math.ceil(go.implicitWidth)
             Layout.rightMargin: Look.px(second.visible ? 7 : 13)
             radius: height / 2
-            color: Look.card
+            color: Look.key
             border.width: 1
-            border.color: best.selected ? Look.selectedEdge : Look.line
+            border.color: best.selected ? Qt.alpha(Look.accent, 0.5) : Look.keyRim
             // (bright only while Enter opens it)
             gradient: best.selected ? bright : null
             Gradient {
@@ -109,11 +110,11 @@ NavButton {
                 orientation: Gradient.Horizontal
                 GradientStop {
                     position: 0
-                    color: Look.dark ? Qt.hsla(Look.hue, Look.strength, 0.44, 1) : Qt.hsla(Look.hue, Look.strength, 0.75, 1)
+                    color: Look.dark ? Look.plateFirst : Qt.hsla(Look.hue, Look.strength, 0.75, 1)
                 }
                 GradientStop {
                     position: 1
-                    color: Look.dark ? Qt.hsla((Look.hue + 0.12) % 1, Look.strength * 0.6, 0.48, 1) : Qt.hsla((Look.hue + 0.12) % 1, Look.strength, 0.8, 1)
+                    color: Look.dark ? Look.plateSecond : Qt.hsla(Look.secondHue, Look.strength, 0.8, 1)
                 }
             }
             RowLayout {

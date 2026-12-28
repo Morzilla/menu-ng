@@ -8,6 +8,7 @@
 // shown as it is.
 
 import QtQuick
+import QtQuick.Effects
 import org.kde.kirigami as Kirigami
 
 Item {
@@ -23,6 +24,9 @@ Item {
     readonly property bool own: typeof icon === "string" && icon.startsWith("ng:")
     // Only the drawing
     property bool bare: false
+    property color ink: "white"
+    // With a shadow under it
+    property bool lifted: false
     readonly property bool outline: own || look.outline
 
     implicitWidth: Look.px(size)
@@ -33,25 +37,45 @@ Item {
         source: typeof tile.icon === "string" && !tile.own ? tile.icon : ""
     }
 
-    Rectangle {
+    Loader {
         anchors.fill: parent
-        visible: tile.outline && !tile.bare
-        radius: Look.px(tile.corner)
-        color: tile.tint
-        border.width: 1
-        border.color: Qt.tint(tile.tint, Qt.rgba(1, 1, 1, 0.18))
+        active: tile.outline && !tile.bare
+        sourceComponent: Item {
+            id: plate
+            readonly property var colours: Look.tones(tile.tint)
 
-        Rectangle {
-            anchors.fill: parent
-            radius: parent.radius
-            gradient: Gradient {
-                GradientStop {
-                    position: 0
-                    color: Qt.rgba(1, 1, 1, 0.2)
+            RectangularShadow {
+                visible: tile.lifted
+                anchors.fill: ground
+                anchors.margins: Look.px(5)
+                offset.y: Look.px(8)
+                radius: ground.radius
+                blur: Look.px(11)
+                color: Look.drop
+            }
+            Rectangle {
+                id: ground
+                anchors.fill: parent
+                radius: Look.px(tile.corner)
+                gradient: Gradient {
+                    GradientStop {
+                        position: 0
+                        color: plate.colours[0]
+                    }
+                    GradientStop {
+                        position: 1
+                        color: plate.colours[1]
+                    }
                 }
-                GradientStop {
-                    position: 0.65
-                    color: Qt.rgba(1, 1, 1, 0)
+                Rectangle {
+                    anchors.fill: parent
+                    radius: parent.radius
+                    color: "transparent"
+                    border.width: 1
+                    border.color: Qt.rgba(1, 1, 1, 0.17)
+                }
+                Shine {
+                    opacity: Look.dark ? 1 : 0.7
                 }
             }
         }
@@ -59,11 +83,11 @@ Item {
 
     Kirigami.Icon {
         anchors.centerIn: parent
-        width: Look.px(tile.outline ? tile.glyph : tile.size * 0.97)
+        width: Look.px(tile.outline ? tile.glyph : tile.bare ? tile.glyph * 1.15 : tile.size * 0.97)
         height: width
         source: tile.own ? Look.drawing(tile.icon) : tile.icon
         isMask: tile.outline
-        color: tile.outline ? "white" : "transparent"
+        color: tile.outline ? tile.ink : "transparent"
         roundToIconSize: false
         animated: false
     }

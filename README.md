@@ -5,12 +5,13 @@
 # Menu NG
 
 An application menu for KDE Plasma 6: pinned programs, the last files, every program once in plain groups with a
-plain description, and one search for programs, files, folders and settings. The groups are on the left, under the
-first page. It sits beside Kickoff and shares its favourites.
+plain description, and one search for programs, files, folders and settings. The first page has the last files, the
+last of them as a large cover, and the pinned programs; the groups are on the left, with the user, the lock and the way out under them. It sits beside Kickoff and shares its favourites.
 
 It knows Dolphin NG and Settings NG and uses them where they are installed; without them it opens KDE's own.
 
 Inside each group the programs used most in these days come first, or all of them go by name (in the widget's settings).
+The programs can also be in one list by name, A to Z, under their letters: the switch is at the head of the list.
 A program that belongs elsewhere is moved with "Move to…" in its menu; the menu remembers it in
 `~/.local/state/ngmenustaterc`, also after an update or when the program is installed again.
 

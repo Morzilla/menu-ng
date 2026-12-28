@@ -8,6 +8,8 @@
 
 #include <KSvg/FrameSvg>
 
+#include <QImage>
+#include <QPixmap>
 #include <QRegion>
 
 #include <cmath>
@@ -38,6 +40,11 @@ int WindowShape::radius() const
     return m_radius;
 }
 
+QColor WindowShape::ground() const
+{
+    return m_ground;
+}
+
 int WindowShape::radiusOf(const QRegion &shape)
 {
     const QRect box = shape.boundingRect();
@@ -62,6 +69,11 @@ void WindowShape::measure()
     if (radius != m_radius) {
         m_radius = radius;
         Q_EMIT radiusChanged();
+    }
+    const QColor ground = m_frame->framePixmap().toImage().pixelColor(150, 150);
+    if (ground.isValid() && ground != m_ground) {
+        m_ground = ground;
+        Q_EMIT groundChanged();
     }
 }
 

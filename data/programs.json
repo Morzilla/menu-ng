@@ -4,7 +4,7 @@
 "groups": [
   {"id": "internet", "it": "Internet", "en": "Internet", "icon": "ng:globe", "tint": "blue"},
   {"id": "posta", "it": "Posta e chat", "en": "Mail and chat", "icon": "ng:mail", "tint": "red"},
-  {"id": "documenti", "it": "Ufficio e documenti", "en": "Office and documents", "icon": "ng:doc", "tint": "indigo"},
+  {"id": "documenti", "it": "Ufficio e documenti", "en": "Office & documents", "icon": "ng:doc", "tint": "indigo"},
   {"id": "foto", "it": "Foto e grafica", "en": "Photos and graphics", "icon": "ng:image", "tint": "pink"},
   {"id": "video", "it": "Musica e video", "en": "Music and video", "icon": "ng:music", "tint": "orange"},
   {"id": "giochi", "it": "Giochi", "en": "Games", "icon": "ng:pad", "tint": "green"},

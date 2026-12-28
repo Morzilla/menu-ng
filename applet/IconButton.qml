@@ -12,7 +12,7 @@ NavButton {
     property string symbol
     property real size: 28
     property real glyph: 16
-    property color ink: Look.ink
+    property color ink: letters
 
     implicitWidth: Look.px(size)
     implicitHeight: Look.px(size)

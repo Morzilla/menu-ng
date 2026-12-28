@@ -16,7 +16,8 @@ Item {
 
     required property var page
     required property MenuEngine engine
-    property alias powerButton: power
+    readonly property var session: engine.session
+    readonly property alias foot: foot
 
     Item {
         id: middle
@@ -25,8 +26,7 @@ Item {
         anchors.right: parent.right
         anchors.top: parent.top
         anchors.bottom: foot.top
-        anchors.leftMargin: Look.px(10)
-        anchors.rightMargin: Look.px(10)
+        anchors.bottomMargin: Look.px(8)
 
         GroupIndex {
             anchors.fill: parent
@@ -35,110 +35,110 @@ Item {
         }
     }
 
-    Item {
+    Rectangle {
+        anchors.bottom: foot.top
+        width: parent.width
+        height: 1
+        color: Look.line
+    }
+
+    RowLayout {
         id: foot
         property bool navArea: true
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.bottom: parent.bottom
-        anchors.leftMargin: Look.px(10)
-        anchors.rightMargin: Look.px(10)
-        anchors.bottomMargin: Look.px(11)
-        height: Look.px(48)
+        anchors.leftMargin: Look.px(6)
+        height: Look.px(50)
+        spacing: Look.px(9)
 
-        Rectangle {
-            width: parent.width
-            height: 1
-            color: Look.line
+        Item {
+            Layout.preferredWidth: Look.px(36)
+            Layout.preferredHeight: Look.px(36)
+            Accessible.role: Accessible.Graphic
+            Accessible.name: Words.t("Picture of %1", "Foto di %1").arg(side.session.userName)
+
+            Rectangle {
+                anchors.fill: parent
+                visible: face.status !== Image.Ready
+                radius: width / 2
+                gradient: Gradient {
+                    GradientStop {
+                        position: 0
+                        color: Look.plateFirst
+                    }
+                    GradientStop {
+                        position: 1
+                        color: Look.plateSecond
+                    }
+                }
+                Label {
+                    anchors.centerIn: parent
+                    text: side.session.userName.charAt(0).toUpperCase()
+                    color: "white"
+                    font.pixelSize: Look.px(15)
+                    font.weight: Font.DemiBold
+                    Accessible.ignored: true
+                }
+            }
+            Kirigami.ShadowedImage {
+                id: face
+                anchors.fill: parent
+                visible: status === Image.Ready
+                radius: width / 2
+                source: side.session.userPicture
+                fillMode: Image.PreserveAspectCrop
+                asynchronous: true
+                sourceSize.width: 160
+                sourceSize.height: 160
+            }
+            Rectangle {
+                anchors.fill: parent
+                radius: width / 2
+                color: "transparent"
+                border.width: 1
+                border.color: Qt.rgba(1, 1, 1, 0.28)
+            }
         }
 
-        RowLayout {
-            anchors.fill: parent
-            anchors.topMargin: Look.px(12)
-            anchors.leftMargin: Look.px(6)
-            spacing: Look.px(7)
+        Label {
+            id: who
+            Layout.fillWidth: true
+            text: side.session.userName
+            font.weight: Font.DemiBold
+        }
 
-            Item {
-                Layout.preferredWidth: Look.px(34)
-                Layout.preferredHeight: Look.px(34)
-                Accessible.role: Accessible.Graphic
-                Accessible.name: Words.t("Picture of %1", "Foto di %1").arg(side.engine.session.userName)
+        Row {
+            visible: side.session.canLock || side.session.actions.length > 0
+            spacing: Look.px(6)
 
-                Rectangle {
-                    anchors.fill: parent
-                    visible: face.status !== Image.Ready
-                    radius: width / 2
-                    gradient: Gradient {
-                        GradientStop {
-                            position: 0
-                            color: Look.first
-                        }
-                        GradientStop {
-                            position: 1
-                            color: Look.second
-                        }
-                    }
-                    Label {
-                        anchors.centerIn: parent
-                        text: side.engine.session.userName.charAt(0).toUpperCase()
-                        color: "white"
-                        font.pixelSize: Look.px(15)
-                        font.weight: Font.DemiBold
-                        Accessible.ignored: true
-                    }
-                }
-                Kirigami.ShadowedImage {
-                    id: face
-                    anchors.fill: parent
-                    visible: status === Image.Ready
-                    radius: width / 2
-                    source: side.engine.session.userPicture
-                    fillMode: Image.PreserveAspectCrop
-                    asynchronous: true
-                    sourceSize.width: 128
-                    sourceSize.height: 128
-                }
-            }
-            Label {
-                Layout.fillWidth: true
-                Layout.leftMargin: Look.px(3)
-                text: side.engine.session.userName
-                font.weight: Font.DemiBold
-            }
             RoundButton {
                 id: lock
-                visible: side.engine.session.canLock
+                visible: side.session.canLock
                 symbol: "ng:lock"
                 text: Words.t("Lock the screen", "Blocca lo schermo")
                 onClicked: {
                     side.page.close();
-                    side.engine.session.lock();
+                    side.session.lock();
                 }
             }
             RoundButton {
                 id: power
-                visible: side.engine.session.actions.length > 0
+                visible: side.session.actions.length > 0
                 symbol: "ng:power"
-                text: side.engine.session.updatesWaiting ? Words.t("Shut down or log out. Updates are ready", "Spegni o esci. Aggiornamenti pronti") : Words.t("Shut down or log out", "Spegni o esci")
+                text: side.session.updatesWaiting ? Words.t("Shut down or log out. Updates are ready", "Spegni o esci. Aggiornamenti pronti") : Words.t("Shut down or log out", "Spegni o esci")
                 held: side.page.powerOpen
                 Accessible.role: Accessible.ButtonMenu
                 onClicked: side.page.togglePower()
 
                 Rectangle {
-                    x: parent.width - width + Look.px(1)
-                    y: -Look.px(1)
-                    visible: side.engine.session.updatesWaiting
-                    width: Look.px(13)
+                    x: parent.width - width - Look.px(1)
+                    y: Look.px(1)
+                    visible: side.session.updatesWaiting
+                    width: Look.px(9)
                     height: width
                     radius: width / 2
-                    color: Look.popFirst
-                    Rectangle {
-                        anchors.centerIn: parent
-                        width: Look.px(9)
-                        height: width
-                        radius: width / 2
-                        color: Look.amber
-                    }
+                    color: Look.amber
                 }
             }
         }

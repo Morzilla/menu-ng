@@ -15,17 +15,24 @@ plasma_add_applet(org.morzilla.ngmenu
         FadeEffect.qml
         FileCard.qml
         FileMenu.qml
+        Glass.qml
         Glyph.qml
         GroupIndex.qml
+        Head.qml
         HomePage.qml
         IconButton.qml
         Label.qml
+        LetterGrid.qml
+        LetterHeading.qml
+        LetterPicker.qml
         LineCell.qml
         LinesView.qml
         Look.qml
         MenuData.qml
         MenuPage.qml
         NavButton.qml
+        OrderSwitch.qml
+        PanelButton.qml
         Pill.qml
         PinnedCell.qml
         PinnedGrid.qml
@@ -40,6 +47,7 @@ plasma_add_applet(org.morzilla.ngmenu
         SearchField.qml
         SearchPage.qml
         Selection.qml
+        Shine.qml
         SideColumn.qml
         SlimBar.qml
         TextLink.qml
@@ -48,9 +56,13 @@ plasma_add_applet(org.morzilla.ngmenu
         config.qml
         Navigator.js
     CPP_SOURCES
+        ${engine}/auroralights.h
+        ${engine}/cover.cpp ${engine}/cover.h
         ${engine}/drawings.cpp ${engine}/drawings.h
         ${engine}/filefacts.cpp ${engine}/filefacts.h
+        ${engine}/glass.cpp ${engine}/glass.h
         ${engine}/iconlook.cpp ${engine}/iconlook.h
+        ${engine}/letters.cpp ${engine}/letters.h
         ${engine}/lines.cpp ${engine}/lines.h
         ${engine}/menuengine.cpp ${engine}/menuengine.h
         ${engine}/open.cpp ${engine}/open.h
@@ -60,9 +72,11 @@ plasma_add_applet(org.morzilla.ngmenu
         ${engine}/programmenu.cpp ${engine}/programmenu.h
         ${engine}/programs.cpp ${engine}/programs.h
         ${engine}/programtable.cpp ${engine}/programtable.h
+        ${engine}/roundwindow.cpp ${engine}/roundwindow.h
         ${engine}/search.cpp ${engine}/search.h
         ${engine}/session.cpp ${engine}/session.h
         ${engine}/settingspages.cpp ${engine}/settingspages.h
+        ${engine}/themeaccent.cpp ${engine}/themeaccent.h
         ${engine}/usage.cpp ${engine}/usage.h
         ${engine}/windowshape.cpp ${engine}/windowshape.h
         ${engine}/words.cpp ${engine}/words.h
@@ -98,6 +112,7 @@ target_link_libraries(org.morzilla.ngmenu PRIVATE
     KF6::Runner
     KF6::Service
     KF6::Svg
+    KF6::WindowSystem
     Plasma::Activities
     Plasma::ActivitiesStats
     Plasma::Plasma

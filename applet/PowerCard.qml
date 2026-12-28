@@ -53,9 +53,8 @@ PopCard {
                 visible: entry.update
                 width: parent.width
                 height: Look.px(52)
-                corner: Look.px(14)
+                corner: Look.px(16)
                 raised: true
-                lined: false
                 text: entry.modelData.text
                 Accessible.role: Accessible.MenuItem
                 Accessible.description: entry.modelData.subtitle ?? ""
@@ -71,11 +70,11 @@ PopCard {
                         gradient: Gradient {
                             GradientStop {
                                 position: 0
-                                color: Qt.darker(Look.first, 1.15)
+                                color: Look.plateFirst
                             }
                             GradientStop {
                                 position: 1
-                                color: Qt.darker(Look.second, 1.15)
+                                color: Look.plateSecond
                             }
                         }
                         Glyph {
@@ -91,13 +90,14 @@ PopCard {
                         Label {
                             width: parent.width
                             text: entry.modelData.text
+                            color: big.letters
                             font.weight: Font.DemiBold
                         }
                         Label {
                             width: parent.width
                             visible: text.length > 0
                             small: true
-                            color: Look.ink
+                            color: big.letters
                             text: entry.modelData.subtitle ?? ""
                         }
                     }

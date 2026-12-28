@@ -72,7 +72,7 @@ Item {
         function reveal(item: Item) {
             contentX = Math.max(0, Math.min(item.x - Look.px(20), contentWidth - width));
         }
-        y: Look.px(12)
+        y: 0
         width: parent.width
         height: Look.px(30)
         contentWidth: kinds.width

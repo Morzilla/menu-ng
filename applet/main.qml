@@ -14,8 +14,14 @@ PlasmoidItem {
     id: root
 
     readonly property MenuEngine engine: menuData.engine
+    // The number of the drawing the size of the window belongs to
+    readonly property int design: 2
+    onExpandedChanged: if (!root.expanded && Plasmoid.configuration.sizedFor < design) {
+        Plasmoid.configuration.sizedFor = design;
+    }
 
-    Plasmoid.icon: Plasmoid.configuration.icon
+    // (its own drawing is not in any icon theme: where Plasma shows the widget in a list, the usual one)
+    Plasmoid.icon: Plasmoid.configuration.icon.startsWith("ng:") ? "start-here-kde-symbolic" : Plasmoid.configuration.icon
     Plasmoid.status: expanded ? PlasmaCore.Types.AcceptingInputStatus : PlasmaCore.Types.PassiveStatus
     activationTogglesExpanded: true
     // (while something is dragged out the menu stays)
@@ -31,13 +37,20 @@ PlasmoidItem {
         active: root.expanded
     }
 
+    compactRepresentation: PanelButton {
+        plasmoidItem: root
+    }
+
     fullRepresentation: MenuPage {
         engine: root.engine
         // (the size of the mock-up, edges included; never larger than the screen)
-        Layout.preferredWidth: Math.min(Look.px(786) - edgeLeft - edgeRight, Screen.width - Look.px(40))
-        Layout.preferredHeight: Math.min(Look.px(602) - edgeTop - edgeBottom, Screen.height - Look.px(90))
-        Layout.minimumWidth: Math.min(Look.px(620), Layout.preferredWidth)
-        Layout.minimumHeight: Math.min(Look.px(440), Layout.preferredHeight)
+        Layout.preferredWidth: Math.min(Look.px(860) - edgeLeft - edgeRight, Screen.width - Look.px(40))
+        Layout.preferredHeight: Math.min(Look.px(634) - edgeTop - edgeBottom, Screen.height - Look.px(90))
+        // Plasma keeps the size of the last time, and that wins over the preferred one: the first time this menu opens after
+        // an older one it is at least as large as it was drawn, from then on as large as one makes it
+        readonly property bool sized: Plasmoid.configuration.sizedFor >= root.design
+        Layout.minimumWidth: sized ? Math.min(Look.px(620), Layout.preferredWidth) : Layout.preferredWidth
+        Layout.minimumHeight: sized ? Math.min(Look.px(440), Layout.preferredHeight) : Layout.preferredHeight
         onCloseRequested: root.expanded = false
     }
 }

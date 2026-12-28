@@ -42,6 +42,10 @@ public:
     static bool italian();
     static QString fileManager();
     Q_INVOKABLE static QString t(const QString &en, const QString &it);
+    /** "Good evening". */
+    Q_INVOKABLE static QString greeting(const QDateTime &when);
+    /** "Thursday 24 December · 18:42", the time as the desktop writes it. */
+    Q_INVOKABLE static QString today(const QDateTime &when);
 };
 
 class MenuEngine : public QObject

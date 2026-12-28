@@ -4,7 +4,7 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 
-// The whole menu: the column on the left, the search and the page under it, and the menus over them. Here is what they
+// The whole menu: the head with the search, the page under it, the groups on the left, and the menus over them. Here is what they
 // have in common: where one is, and the keyboard.
 
 import QtQuick
@@ -30,12 +30,14 @@ FocusScope {
 
     // "home" or "all"; while something is typed, the search is over either
     property string view: "home"
+    readonly property SearchField field: head.field
     readonly property bool searching: field.text.length > 0
     readonly property bool fieldLive: field.live && !pop
     // What is chosen on the left: "home", a group of the programs, or nothing while searching
     readonly property string group: searching ? "" : view === "home" ? "home" : programsLoader.item?.group ?? ""
     readonly property bool powerOpen: powerLoader.item?.open ?? false
     // The program whose menu is open
+    readonly property string fileMenuOf: fileLoader.item?.open ? fileLoader.item.url : ""
     readonly property string menuOf: programLoader.item?.open ? engine.programMenu.program : ""
     readonly property string onlyName: engine.recent.program.length > 0 ? engine.programs.program(engine.recent.program).name ?? "" : ""
     // The menu that is open, and what to go back to when it closes
@@ -201,6 +203,9 @@ FocusScope {
 
     function openFileMenu(files: var, row: int, name: string, item: Item) {
         openFiles(name, () => files.open(row), () => files.showInFolder(row), item);
+        if (pop) {
+            fileLoader.item.url = item.url.toString();
+        }
     }
 
     function openFoundMenu(cell: var, item: Item) {
@@ -212,6 +217,7 @@ FocusScope {
         fileLoader.active = true;
         const card = fileLoader.item;
         card.name = name;
+        card.url = "";
         card.openFile = openFile;
         card.showFile = showFile;
         place(card, item);
@@ -288,6 +294,7 @@ FocusScope {
         return (searching ? searchLoader.item?.list : view === "all" ? programsLoader.item?.list : null) ?? null;
     }
 
+    // On the page or in its list: where the arrows go from while the search has the keyboard
     function suggestedButton(): Item {
         return Navigator.buttons(main).find(b => b.suggested) ?? null;
     }
@@ -305,7 +312,7 @@ FocusScope {
                 if (!list.stepFrom({key: list.currentKey}, dx, dy)) {
                     list.go(list.currentKey);
                 }
-            } else if (!field.live || dy > 0) {
+            } else if (!field.live || dy > 0 || dx > 0) {
                 const first = Navigator.inOrder(pop ? pop.area : main)[0];
                 if (first) {
                     focusOn(first);
@@ -352,21 +359,30 @@ FocusScope {
         if (list && dy !== 0) {
             // (at the end of a list: not to something of the same list that lies beyond its edge)
             next = dy < 0 ? Navigator.areas(main).filter(a => a !== list).map(a => Navigator.nearest(own, a, dx, dy)).find(b => b) ?? null : null;
-        } else {
+        } else if (!list) {
             next = Navigator.nearest(own, inMain ? main : sideColumn, dx, dy);
         }
-        if (!next && dx !== 0) {
+        if (!next && inner) {
+            inner.forceActiveFocus(Qt.TabFocusReason);
+            return;
+        }
+        if (!next && dx < 0 && inMain) {
             // (to the group one is in, not to the one that happens to be at the same height)
-            const mine = inMain && dx < 0 ? Navigator.buttons(sideColumn).find(b => b.held) : null;
-            next = mine ? mine : inMain === (dx < 0) ? Navigator.nearest(own, inMain ? sideColumn : main, dx, 0) : null;
+            next = Navigator.buttons(sideColumn).find(b => b.held) ?? Navigator.nearest(own, sideColumn, dx, 0);
+        } else if (!next && dx > 0 && !inMain) {
+            next = backToPage(own);
         }
         if (next) {
             focusOn(next);
-        } else if (inner) {
-            inner.forceActiveFocus(Qt.TabFocusReason);
-        } else if (dy < 0 && inMain) {
+        } else if (dy < 0) {
             field.take();
         }
+    }
+
+    // From the groups to the page: in a list to the thing chosen there, else to what is at the same height
+    function backToPage(own: Item): Item {
+        const list = shownList();
+        return (list ? list.buttonOf(list.currentKey) : null) ?? Navigator.nearest(own, main, 1, 0);
     }
 
     function tab(step: int) {
@@ -390,7 +406,7 @@ FocusScope {
         if (area.currentKey && typeof area.go === "function") {
             area.go(area.currentKey);
         } else {
-            focusOn(Navigator.inOrder(area)[0]);
+            focusOn(area.entrance ?? Navigator.inOrder(area)[0]);
         }
     }
 
@@ -425,7 +441,8 @@ FocusScope {
             tab(-1);
             return;
         case Qt.Key_Up:
-            if (!inField) {
+            // (in the search this goes up from what Enter would open; with something written that is the first thing)
+            if (!inField || !searching) {
                 move(0, -1);
             }
             return;
@@ -586,75 +603,109 @@ FocusScope {
         imagePath: Plasmoid.formFactor === PlasmaCore.Types.Planar ? "widgets/background" : "dialogs/background"
     }
 
-    Rectangle {
-        anchors.fill: sideGround
-        anchors.rightMargin: -(root.width + root.edgeLeft + root.edgeRight - sideGround.width)
-        radius: root.corner
-        gradient: Gradient {
-            orientation: Gradient.Horizontal
-            GradientStop {
-                position: 0.3
-                color: Look.veil
-            }
-            GradientStop {
-                position: 1
-                color: Look.veilEnd
-            }
-        }
+    // The window with the round corners of the mock-up. Where Plasma's own shape stays (on the desktop), the light takes that one
+    RoundWindow {
+        id: roundWindow
+        radius: Look.px(30)
+        shade: Look.shade
+        blur: 48
+        drop: 14
     }
 
-    // The column goes up to the edges of the window
-    Rectangle {
-        id: sideGround
-        x: -root.edgeLeft
-        y: -root.edgeTop
-        width: Look.px(218)
-        height: root.height + root.edgeTop + root.edgeBottom
-        color: Look.side
+    readonly property rect whole: roundWindow.active ? Qt.rect(roundWindow.outline.x - edgeLeft, roundWindow.outline.y - edgeTop, roundWindow.outline.width, roundWindow.outline.height) : Qt.rect(-edgeLeft, -edgeTop, width + edgeLeft + edgeRight, height + edgeTop + edgeBottom)
+
+    GlassLight {
+        x: root.whole.x
+        y: root.whole.y
+        width: root.whole.width
+        height: root.whole.height
         // (a round corner larger than the window's would leave a gap, a smaller one would stick out)
-        topLeftRadius: root.corner
-        bottomLeftRadius: root.corner
-        topRightRadius: Math.min(root.corner, Look.px(18))
-        bottomRightRadius: topRightRadius
+        radius: root.corner
+        // (the style paints its own ground where the shape is its own: what is missing is added)
+        sheet: roundWindow.active ? Look.sheet : Qt.alpha(Look.sheet, Math.max(0, 1 - (1 - Look.cover) / Math.max(0.01, 1 - shape.ground.a)))
+        frost: Look.frostWash
+        tint: Look.tintWash
+        first: Look.lamp
+        second: Look.secondLamp
+        firstPower: Look.power * ThemeAccent.firstLight
+        secondPower: Look.power * ThemeAccent.secondLight
+        mirrored: ThemeAccent.accentRight
+        grain: Look.grain
+        dark: Look.dark
+        thickness: ThemeAccent.thickness
+        accent: Look.base
+        secondAccent: ThemeAccent.second
+
+        // The column of the groups: up to the edges of the window, or a card inside them (SidebarFlush)
+        readonly property real gap: ThemeAccent.flush ? 0 : 6
+        side: Qt.rect(gap, gap, sideColumn.x + sideColumn.width + Look.px(12) - x - 2 * gap, height - 2 * gap)
+        sideRadius: gap > 0 ? Math.max(0, radius - gap) : 0
+        sideCover: Look.sideCover
+        sideTop: Look.sideTop
+        sideFoot: Look.sideFoot
+        sideEdge: Look.sideEdge
+        relief: ThemeAccent.relief
+        reliefTint: Qt.alpha(Look.shine(Look.secondHue, Look.chosenStrength, Look.dark ? 0.66 : 0.52, 1), Look.dark ? 0.16 : 0.13)
     }
-    readonly property real corner: shape.radius
+    Binding {
+        target: Look
+        property: "blurred"
+        value: !roundWindow.active || roundWindow.blurred
+    }
+    // The light along its edge
+    Rectangle {
+        x: root.whole.x
+        y: root.whole.y
+        width: root.whole.width
+        height: root.whole.height
+        visible: roundWindow.active
+        radius: root.corner
+        color: "transparent"
+        border.width: 1
+        border.color: Look.rim
+    }
+    readonly property real corner: roundWindow.active ? roundWindow.radius : shape.radius
     WindowShape {
         id: shape
         imagePath: frame.imagePath
     }
 
+    Head {
+        id: head
+        anchors.left: main.left
+        anchors.right: main.right
+        y: Look.px(18) - root.edgeTop
+        page: root
+        engine: root.engine
+        onKeyPressed: event => root.pressed(event)
+    }
+
     SideColumn {
         id: sideColumn
-        x: sideGround.x
-        y: sideGround.y
-        width: sideGround.width
-        height: sideGround.height
+        anchors.left: parent.left
+        anchors.leftMargin: Look.px(16) - root.edgeLeft
+        anchors.top: head.top
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: Look.px(12) - root.edgeBottom
+        width: Look.px(200)
         page: root
         engine: root.engine
     }
 
     Item {
         id: main
-        anchors.left: parent.left
-        anchors.leftMargin: sideGround.width - root.edgeLeft + Look.px(16)
+        anchors.left: sideColumn.right
+        anchors.leftMargin: Look.px(24)
         anchors.right: parent.right
-        anchors.rightMargin: Math.max(0, Look.px(16) - root.edgeRight)
-        anchors.top: parent.top
-        anchors.topMargin: Math.max(0, Look.px(14) - root.edgeTop)
+        anchors.rightMargin: Look.px(20) - root.edgeRight
+        anchors.top: head.bottom
+        anchors.topMargin: Look.px(16)
         anchors.bottom: parent.bottom
-        anchors.bottomMargin: Math.max(0, Look.px(12) - root.edgeBottom)
-
-        SearchField {
-            id: field
-            width: parent.width
-            focus: true
-            onKeyPressed: event => root.pressed(event)
-        }
+        anchors.bottomMargin: Look.px(20) - root.edgeBottom
 
         Item {
             id: pages
             anchors.fill: parent
-            anchors.topMargin: field.height
 
             Loader {
                 id: homeLoader
@@ -668,7 +719,7 @@ FocusScope {
             Loader {
                 id: programsLoader
                 anchors.fill: parent
-                anchors.bottomMargin: -Look.px(6)
+                anchors.bottomMargin: -Look.px(12)
                 active: false
                 visible: root.view === "all" && !root.searching
                 sourceComponent: ProgramsPage {
@@ -698,9 +749,9 @@ FocusScope {
             height: words.implicitHeight + Look.px(22)
             radius: Look.px(16)
             visible: text.length > 0
-            color: Look.popFirst
+            color: Look.pop
             border.width: 1
-            border.color: Look.popEdge
+            border.color: Look.popRim
 
             Glyph {
                 id: sign
@@ -770,8 +821,9 @@ FocusScope {
         sourceComponent: PowerCard {
             page: root
             parent: root
-            x: Look.px(8) - root.edgeLeft
-            y: root.height + root.edgeBottom - height - Look.px(64)
+            // (over its button)
+            x: sideColumn.x
+            y: sideColumn.y + sideColumn.foot.y - height - Look.px(6)
             transformOrigin: Item.BottomRight
         }
     }

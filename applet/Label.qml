@@ -10,6 +10,8 @@ Text {
     property bool small: false
 
     color: small ? Look.soft : Look.ink
+    style: Look.halo && color.hslLightness > 0.5 ? Text.Outline : Text.Normal
+    styleColor: Qt.rgba(0, 0, 0, 32 / 255)
     font.family: Look.family
     font.pixelSize: Look.px(small ? 12 : 13)
     elide: Text.ElideRight

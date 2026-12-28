@@ -114,6 +114,7 @@ PopCard {
                         id: title
                         width: parent.width
                         text: file.name
+                        color: file.letters
                         elide: Text.ElideMiddle
                         font.weight: Font.DemiBold
                     }
@@ -121,7 +122,7 @@ PopCard {
                         id: note
                         width: parent.width
                         small: true
-                        color: file.selected ? Look.ink : Look.soft
+                        color: file.selected ? Look.chosenInk : Look.soft
                         text: file.folder.length > 0 ? file.when + " · " + file.folder : file.when
                     }
                 }
@@ -134,7 +135,7 @@ PopCard {
                 anchors.rightMargin: Look.px(8)
                 anchors.verticalCenter: parent.verticalCenter
                 symbol: "ng:showin"
-                ink: file.selected ? Look.ink : Look.accent
+                ink: file.selected ? Look.chosenInk : Look.accent
                 text: Words.t("Show in the folder", "Mostra nella cartella")
                 onClicked: {
                     card.menu.files.showInFolder(file.index);
@@ -216,7 +217,6 @@ PopCard {
             height: Look.px(33)
             text: modelData.text
             symbol: modelData.icon
-            tint: modelData.tint
             tailSymbol: modelData.here ? "ng:tick" : ""
             emphasis: modelData.here
             Accessible.role: Accessible.RadioButton
@@ -240,7 +240,6 @@ PopCard {
         visible: card.choosing && card.menu.moved
         text: Words.t("Back to its usual group", "Rimetti dove stava")
         symbol: "ng:undo"
-        amongTiles: true
         onClicked: card.page.moveInMenu("moveBack")
     }
 }

@@ -21,7 +21,7 @@ NavButton {
     readonly property var search: lines.search
 
     function marked(text) {
-        return search ? search.mark(text, search.text, selected ? Look.ink : Look.accent, selected) : text;
+        return search ? search.mark(text, search.text, selected ? Look.chosenInk : Look.accent, selected) : text;
     }
 
     corner: Look.px(14)
@@ -78,6 +78,7 @@ NavButton {
                     Layout.fillWidth: !news.visible
                     Layout.maximumWidth: Math.ceil(implicitWidth)
                     text: line.marked(line.text)
+                    color: line.letters
                     textFormat: line.search ? Text.StyledText : Text.PlainText
                     font.weight: line.child ? Font.Normal : Font.DemiBold
                 }
@@ -113,7 +114,7 @@ NavButton {
                 Layout.fillWidth: true
                 visible: text.length > 0
                 small: true
-                color: line.selected ? Look.ink : Look.soft
+                color: line.selected ? Look.chosenInk : Look.soft
                 text: line.child ? Words.t("KDE's original", "Originale di KDE") : line.marked(line.cell.subtitle ?? "")
                 textFormat: line.search ? Text.StyledText : Text.PlainText
             }
@@ -132,7 +133,7 @@ NavButton {
             lined: false
             glyph: line.file ? 16 : 13
             symbol: line.file ? "ng:showin" : line.cell.open ? "ng:up" : "ng:down"
-            ink: line.file && !line.selected ? Look.accent : Look.ink
+            ink: line.file && !line.selected ? Look.accent : line.letters
             text: line.file ? Words.t("Show in the folder", "Mostra nella cartella") : Words.t("Show KDE's original too", "Mostra anche l'originale di KDE")
             onClicked: line.lines.toolWanted(line.cell)
         }

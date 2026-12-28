@@ -18,6 +18,7 @@
 #include <PlasmaActivities/Consumer>
 
 #include <QJSEngine>
+#include <QLocale>
 
 using namespace Qt::StringLiterals;
 
@@ -47,6 +48,9 @@ MenuEngine::MenuEngine(QObject *parent)
         if (m_active) {
             refresh();
         }
+    });
+    connect(&m_programs, &ProgramsPage::byNameChanged, this, [this] {
+        m_programMenu.setByName(m_programs.byName());
     });
     connect(&m_session, &Session::failed, this, &MenuEngine::tell);
     connect(&m_programMenu, &ProgramMenu::failed, this, &MenuEngine::tell);
@@ -252,6 +256,16 @@ QString Words::fileManager()
 QString Words::t(const QString &en, const QString &it)
 {
     return Ng::italian() ? it : en;
+}
+
+QString Words::greeting(const QDateTime &when)
+{
+    return Ng::greeting(when.time().hour());
+}
+
+QString Words::today(const QDateTime &when)
+{
+    return Ng::today(when.date()) + u" · "_s + QLocale::system().toString(when.time(), QLocale::ShortFormat);
 }
 
 #include "moc_menuengine.cpp"

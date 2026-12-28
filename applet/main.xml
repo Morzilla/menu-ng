@@ -9,14 +9,14 @@
     <kcfgfile name=""/>
     <group name="General">
         <entry name="icon" type="String">
-            <label>The icon in the panel.</label>
-            <default>start-here-kde-symbolic</default>
+            <label>The icon in the panel. "ng:grid" is the menu's own drawing.</label>
+            <default>ng:grid</default>
         </entry>
         <entry name="pinnedColumns" type="Int">
-            <label>How many pinned programs side by side.</label>
-            <default>5</default>
-            <min>3</min>
-            <max>6</max>
+            <label>How many pinned programs side by side, from 3 to 12. 0: as many as the width of the menu has room for.</label>
+            <default>0</default>
+            <min>0</min>
+            <max>12</max>
         </entry>
         <entry name="showFiles" type="Bool">
             <label>Show the last files on the first page. Privacy: off, they are not asked for at all, nor in the menu of a program.</label>
@@ -25,6 +25,14 @@
         <entry name="mostUsedFirst" type="Bool">
             <label>In each group of the programs the most used ones come first. Off: by name.</label>
             <default>true</default>
+        </entry>
+        <entry name="sizedFor" type="Int">
+            <label>The drawing of the menu for which the size of its window was kept: after a change of the drawing the old size is not used.</label>
+            <default>0</default>
+        </entry>
+        <entry name="byName" type="Bool">
+            <label>The programs in one list by name, under their letters. Off: in groups, by category.</label>
+            <default>false</default>
         </entry>
         <entry name="favorites" type="StringList">
             <label>What is pinned the first time, when Plasma knows no favourites yet.</label>

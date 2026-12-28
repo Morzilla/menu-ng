@@ -31,6 +31,12 @@ Item {
         value: Plasmoid.configuration.mostUsedFirst
     }
 
+    Binding {
+        target: menuEngine.programs
+        property: "byName"
+        value: Plasmoid.configuration.byName
+    }
+
     // (inside an item on purpose: without a parent this model crashes)
     Kicker.KAStatsFavoritesModel {
         id: kickerFavorites

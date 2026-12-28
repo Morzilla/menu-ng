@@ -273,6 +273,23 @@ QString ago(const QDateTime &when, const QDateTime &now, bool it)
     return days == 1 ? say("yesterday", "ieri") : locale.dayName(when.date().dayOfWeek());
 }
 
+QString greeting(int hour, bool inItalian)
+{
+    // (at one o'clock an Italian still says good morning, an Englishman does not)
+    if (hour >= 5 && hour < (inItalian ? 13 : 12)) {
+        return inItalian ? QStringLiteral("Buongiorno") : QStringLiteral("Good morning");
+    }
+    if (hour >= 12 && hour < 18) {
+        return inItalian ? QStringLiteral("Buon pomeriggio") : QStringLiteral("Good afternoon");
+    }
+    return inItalian ? QStringLiteral("Buonasera") : QStringLiteral("Good evening");
+}
+
+QString today(const QDate &date, bool inItalian)
+{
+    return QLocale(inItalian ? QLocale::Italian : QLocale::English).toString(date, QStringLiteral("dddd d MMMM"));
+}
+
 QString bytes(qint64 size)
 {
     static const char *const units[] = {"B", "kB", "MB", "GB", "TB", "PB"};

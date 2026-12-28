@@ -79,7 +79,7 @@ private:
     bool m_loaded = false;
 };
 
-/** The groups with their numbers, for the column on the left. The numbers add up to ProgramsPage.total. */
+/** The groups with their numbers, for the column on the right. The numbers add up to ProgramsPage.total. */
 class GroupsModel : public QAbstractListModel
 {
     Q_OBJECT
@@ -128,6 +128,10 @@ class ProgramsPage : public QObject
     Q_PROPERTY(int columns READ columns WRITE setColumns NOTIFY columnsChanged)
     /** The most used programs first in their group; else by name. */
     Q_PROPERTY(bool mostUsedFirst READ mostUsedFirst WRITE setMostUsedFirst NOTIFY mostUsedFirstChanged)
+    /** One list from A to Z, the technical ones too, under the letters of `letters`; else in groups. */
+    Q_PROPERTY(bool byName READ byName WRITE setByName NOTIFY byNameChanged)
+    /** Every letter there can be, with "group", "title" and "total"; nothing while the programs are in groups. */
+    Q_PROPERTY(QVariantList letters READ letters NOTIFY lettersChanged)
     Q_PROPERTY(bool technicalOpen READ technicalOpen WRITE setTechnicalOpen NOTIFY technicalOpenChanged)
 
 public:
@@ -141,6 +145,9 @@ public:
     void setColumns(int columns);
     bool mostUsedFirst() const;
     void setMostUsedFirst(bool first);
+    bool byName() const;
+    void setByName(bool byName);
+    QVariantList letters() const;
     bool technicalOpen() const;
     void setTechnicalOpen(bool open);
 
@@ -162,6 +169,8 @@ Q_SIGNALS:
     void changed();
     void columnsChanged();
     void mostUsedFirstChanged();
+    void byNameChanged();
+    void lettersChanged();
     void technicalOpenChanged();
 
 private:
@@ -174,6 +183,8 @@ private:
     int m_total = 0;
     int m_columns = 2;
     bool m_mostUsedFirst = true;
+    bool m_byName = false;
+    QVariantList m_letters;
     bool m_held = false;
     bool m_technicalOpen = false;
     bool m_wanted = false;

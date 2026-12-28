@@ -17,10 +17,20 @@ Item {
     required property MenuEngine engine
 
     property bool navArea: true
-    // (never so many that a name has no room)
-    readonly property int columns: Math.max(2, Math.min(Plasmoid.configuration.pinnedColumns, Math.floor(width / Look.px(82))))
-    readonly property real cellWidth: width / columns
-    readonly property real cellHeight: Look.px(88)
+    // As many as fit (0), five at the size the menu was drawn, more as it is made wider. Or a number of one's own, but never
+    // so many that a name has no room
+    readonly property int most: 12
+    readonly property int wanted: Plasmoid.configuration.pinnedColumns
+    readonly property int columns: wanted < 3 ? Math.max(3, Math.min(most, Math.floor(width / Look.px(108)))) : Math.max(2, Math.min(wanted, Math.floor(width / Look.px(82))))
+    // As high as the tray it is on: with few programs, or nothing else on the page, they are larger
+    property real room: 0
+    readonly property int rows: Math.max(1, Math.ceil(engine.pinned.count / columns))
+    readonly property real gapX: Look.px(4)
+    readonly property real gapY: Look.px(2)
+    readonly property real cellWidth: (width + gapX) / columns
+    readonly property real cellHeight: Math.max(Look.px(84), Math.floor((room + gapY) / rows))
+    // (a little of what is over goes into the tiles)
+    readonly property real tileSize: Math.round(Math.min(76, 46 + Math.max(0, cellHeight / Look.zoom - 84) * 0.4))
     property int from: -1
     property int to: -1
 
@@ -50,7 +60,7 @@ Item {
         }
     }
 
-    implicitHeight: Math.ceil(engine.pinned.count / columns) * cellHeight - (engine.pinned.count > 0 ? Look.px(4) : 0)
+    implicitHeight: rows * cellHeight - gapY
     height: implicitHeight
 
     Repeater {
@@ -64,12 +74,13 @@ Item {
 
             readonly property int slot: grid.slotOf(index)
             readonly property real homeX: (slot % grid.columns) * grid.cellWidth
-            readonly property real homeY: Math.floor(slot / grid.columns) * grid.cellHeight
+            readonly property real homeY: Math.floor(slot / grid.columns) * grid.cellHeight + Math.round((grid.cellHeight - grid.gapY - height) / 2)
 
             page: grid.page
             engine: grid.engine
-            width: grid.cellWidth - Look.px(2)
-            height: Look.px(84)
+            tileSize: grid.tileSize
+            width: Math.floor(grid.cellWidth - grid.gapX)
+            height: Math.min(grid.cellHeight - grid.gapY, Look.px(grid.tileSize + 58))
             z: dragged ? 2 : 0
             x: dragged ? Math.max(0, Math.min(grid.width - width, startX + shiftX)) : homeX
             y: dragged ? Math.max(-Look.px(8), Math.min(grid.height - height + Look.px(8), startY + shiftY)) : homeY

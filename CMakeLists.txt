@@ -17,7 +17,7 @@ include(ECMAddTests)
 include(FeatureSummary)
 
 find_package(Qt6 6.8 REQUIRED COMPONENTS Core DBus Gui Qml Quick Widgets)
-find_package(KF6 6.33 REQUIRED COMPONENTS Config CoreAddons GuiAddons IconThemes KIO Notifications Runner Service Svg)
+find_package(KF6 6.33 REQUIRED COMPONENTS Config CoreAddons GuiAddons IconThemes KIO Notifications Runner Service Svg WindowSystem)
 find_package(Plasma REQUIRED)
 find_package(PlasmaQuick REQUIRED)
 find_package(PlasmaActivities REQUIRED)

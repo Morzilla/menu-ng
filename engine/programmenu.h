@@ -47,6 +47,8 @@ public:
     ProgramMenu(std::shared_ptr<ProgramStore> store, PinnedModel *pinned, QObject *parent);
 
     void setApplet(Plasma::Applet *applet);
+    /** The programs are not in groups now: no "Move to…", nothing would be seen of it. */
+    void setByName(bool byName);
 
     QString program() const;
     void setProgram(const QString &id);
@@ -74,4 +76,5 @@ private:
     RecentFilesModel m_files;
     KService::Ptr m_service;
     QString m_program;
+    bool m_byName = false;
 };
