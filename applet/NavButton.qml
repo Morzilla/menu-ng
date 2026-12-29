@@ -70,11 +70,14 @@ T.AbstractButton {
         Rectangle {
             anchors.fill: parent
             radius: Math.min(button.corner, height / 2)
-            color: button.pointed && !button.selected && !button.held ? (button.raised ? Look.keyHover : Look.hover) : button.raised ? Look.key : "transparent"
+            // (bare, it is its own hover without any of it: "transparent" is a black one, and the way from there to white is grey)
+            color: button.pointed && !button.selected && !button.held ? (button.raised ? Look.keyHover : Look.hover) : button.raised ? Look.key : Qt.alpha(Look.hover, 0)
             border.width: button.lined ? 1 : 0
             border.color: Look.keyRim
 
+            // Only what is a button at rest too: in a list two rows would be lit together while the pointer goes down it
             Behavior on color {
+                enabled: button.raised
                 ColorAnimation {
                     duration: Kirigami.Units.shortDuration
                 }
