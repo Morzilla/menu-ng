@@ -686,7 +686,7 @@ FocusScope {
         anchors.leftMargin: Look.px(16) - root.edgeLeft
         anchors.top: head.top
         anchors.bottom: parent.bottom
-        anchors.bottomMargin: Look.px(12) - root.edgeBottom
+        anchors.bottomMargin: -root.edgeBottom
         width: Look.px(200)
         page: root
         engine: root.engine
@@ -697,7 +697,7 @@ FocusScope {
         anchors.left: sideColumn.right
         anchors.leftMargin: Look.px(24)
         anchors.right: parent.right
-        anchors.rightMargin: Look.px(20) - root.edgeRight
+        anchors.rightMargin: Look.px(24) - root.edgeRight
         anchors.top: head.bottom
         anchors.topMargin: Look.px(16)
         anchors.bottom: parent.bottom

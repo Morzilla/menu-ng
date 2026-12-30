@@ -49,7 +49,8 @@ Item {
         anchors.right: parent.right
         anchors.bottom: parent.bottom
         anchors.leftMargin: Look.px(6)
-        height: Look.px(50)
+        // (down to the window's edge, so that the row stands midway between the line and the edge)
+        height: Look.px(62)
         spacing: Look.px(9)
 
         Item {

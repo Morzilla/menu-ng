@@ -194,7 +194,7 @@ Item {
 
         T.ScrollBar.vertical: SlimBar {
             parent: root
-            x: root.width + Look.px(6)
+            x: root.width + Look.px(10)
             y: Look.px(4)
             height: root.height - Look.px(20)
         }
